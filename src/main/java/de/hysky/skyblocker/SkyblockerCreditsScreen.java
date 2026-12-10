@@ -22,9 +22,10 @@ import net.fabricmc.loader.api.metadata.Person;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.pipeline.RenderPipelines;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
@@ -249,8 +250,9 @@ public class SkyblockerCreditsScreen extends Screen {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-		super.extractRenderState(graphics, mouseX, mouseY, a);
+	public void extractRenderState(GuiGraphicsExtractor graphics) {
+		float a = graphics.partialTicks();
+		super.extractRenderState(graphics);
 		this.extractVignette(graphics);
 
 		this.scroll = Math.max(0f, this.scroll + a * this.scrollSpeed);
@@ -296,7 +298,7 @@ public class SkyblockerCreditsScreen extends Screen {
 
 	private void extractLogo(GuiGraphicsExtractor graphics, int width, int heightOffset) {
 		int logoX = width / 2 - 128;
-		graphics.blit(RenderPipelines.GUI_TEXTURED, LOGO, logoX, heightOffset, 0f, 0f, 256, 64, 256, 64, CommonColors.WHITE);
+		graphics.blit(GuiPipeline.TEXTURED, LOGO, logoX, heightOffset, 0f, 0f, 256, 64, 256, 64, CommonColors.WHITE);
 	}
 
 	@Override

@@ -73,7 +73,9 @@ public class TableElement extends Element {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor graphics, int xpos, int ypos) {
+	public void extractRenderState(GuiGraphicsExtractor graphics) {
+		int xpos = graphics.mouseX();
+		int ypos = graphics.mouseY();
 		int yOff = 0;
 		for (int y = 0; y < rows; y++) {
 			int col = rowBorders[y];

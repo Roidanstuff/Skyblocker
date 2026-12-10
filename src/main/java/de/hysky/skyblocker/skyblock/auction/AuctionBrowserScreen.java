@@ -19,11 +19,11 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.data.AtlasIds;
 import net.minecraft.network.chat.Component;
@@ -132,16 +132,18 @@ public class AuctionBrowserScreen extends AbstractCustomHypixelGUI<AuctionHouseS
 	}
 
 	@Override
-	public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-		super.extractBackground(graphics, mouseX, mouseY, a);
-		graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, this.leftPos, this.topPos, 0, 0, this.imageWidth, this.imageHeight, 256, 256);
+	public void extractBackground(GuiGraphicsExtractor graphics) {
+		super.extractBackground(graphics);
+		graphics.blit(GuiPipeline.TEXTURED, TEXTURE, this.leftPos, this.topPos, 0, 0, this.imageWidth, this.imageHeight, 256, 256);
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-		super.extractRenderState(graphics, mouseX, mouseY, a);
+	public void extractRenderState(GuiGraphicsExtractor graphics) {
+		int mouseX = graphics.mouseX();
+		int mouseY = graphics.mouseY();
+		super.extractRenderState(graphics);
 		for (CategoryTabWidget categoryTabWidget : categoryTabWidgets) {
-			categoryTabWidget.extractRenderState(graphics, mouseX, mouseY, a);
+			categoryTabWidget.extractRenderState(graphics);
 		}
 		if (isWaitingForServer) {
 			String waiting = "Waiting for server...";
@@ -159,20 +161,20 @@ public class AuctionBrowserScreen extends AbstractCustomHypixelGUI<AuctionHouseS
 		// Scrollbar
 		if (prevPageVisible) {
 			if (onScrollbarTop(mouseX, mouseY))
-				graphics.blitSprite(RenderPipelines.GUI_TEXTURED, UP_ARROW.get(), 159, 13, 6, 3);
-			else graphics.blitSprite(RenderPipelines.GUI_TEXTURED, UP_ARROW.get(), 159, 13, 6, 3, ARGB.color(137, 137, 137));
+				graphics.blitSprite(GuiPipeline.TEXTURED, UP_ARROW.get(), 159, 13, 6, 3);
+			else graphics.blitSprite(GuiPipeline.TEXTURED, UP_ARROW.get(), 159, 13, 6, 3, ARGB.color(137, 137, 137));
 		}
 
 		if (nextPageVisible) {
 			if (onScrollbarBottom(mouseX, mouseY))
-				graphics.blitSprite(RenderPipelines.GUI_TEXTURED, DOWN_ARROW.get(), 159, 72, 6, 3);
-			else graphics.blitSprite(RenderPipelines.GUI_TEXTURED, DOWN_ARROW.get(), 159, 72, 6, 3, ARGB.color(137, 137, 137));
+				graphics.blitSprite(GuiPipeline.TEXTURED, DOWN_ARROW.get(), 159, 72, 6, 3);
+			else graphics.blitSprite(GuiPipeline.TEXTURED, DOWN_ARROW.get(), 159, 72, 6, 3, ARGB.color(137, 137, 137));
 		}
 		graphics.text(font, String.format("%d/%d", currentPage, totalPages), 111, 6, CommonColors.GRAY, false);
 		if (totalPages <= 1)
-			graphics.blitSprite(RenderPipelines.GUI_TEXTURED, SCROLLER_TEXTURE, 156, 18, 12, 15);
+			graphics.blitSprite(GuiPipeline.TEXTURED, SCROLLER_TEXTURE, 156, 18, 12, 15);
 		else
-			graphics.blitSprite(RenderPipelines.GUI_TEXTURED, SCROLLER_TEXTURE, 156, (int) (18 + (float) (Math.min(currentPage, totalPages) - 1) / (totalPages - 1) * 37), 12, 15);
+			graphics.blitSprite(GuiPipeline.TEXTURED, SCROLLER_TEXTURE, 156, (int) (18 + (float) (Math.min(currentPage, totalPages) - 1) / (totalPages - 1) * 37), 12, 15);
 
 		matrices.popMatrix();
 
@@ -367,7 +369,7 @@ public class AuctionBrowserScreen extends AbstractCustomHypixelGUI<AuctionHouseS
 
 		// Code taken mostly from YACL by isxander. Love you <3
 		@Override
-		public void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+		public void extractContents(GuiGraphicsExtractor graphics) {
 			this.extractDefaultSprite(graphics);
 			Font font = Minecraft.getInstance().font;
 			Matrix3x2fStack matrices = graphics.pose();

@@ -3,11 +3,11 @@ package de.hysky.skyblocker.skyblock.auction.widgets;
 import com.mojang.blaze3d.platform.InputConstants;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.input.MouseButtonInfo;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 
@@ -40,7 +40,8 @@ public class SliderWidget<E extends Enum<E> & SliderWidget.OptionInfo> extends A
 	}
 
 	@Override
-	protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+	protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
+		float delta = graphics.partialTicks();
 		if (posProgress < current.getOffset()) {
 			posProgress += delta * 5;
 			if (posProgress > current.getOffset()) posProgress = current.getOffset();
@@ -59,11 +60,11 @@ public class SliderWidget<E extends Enum<E> & SliderWidget.OptionInfo> extends A
 		int optionWidth = current.getOptionSize()[0];
 		int optionHeight = current.getOptionSize()[1];
 
-		graphics.blitSprite(RenderPipelines.GUI_TEXTURED, current.getBackTexture(), 0, 0, getWidth(), getHeight());
+		graphics.blitSprite(GuiPipeline.TEXTURED, current.getBackTexture(), 0, 0, getWidth(), getHeight());
 		if (isHovered()) {
-			graphics.blitSprite(RenderPipelines.GUI_TEXTURED, current.getHoverTexture(), x, y, optionWidth, optionHeight);
+			graphics.blitSprite(GuiPipeline.TEXTURED, current.getHoverTexture(), x, y, optionWidth, optionHeight);
 		} else {
-			graphics.blitSprite(RenderPipelines.GUI_TEXTURED, current.getOptionTexture(), x, y, optionWidth, optionHeight);
+			graphics.blitSprite(GuiPipeline.TEXTURED, current.getOptionTexture(), x, y, optionWidth, optionHeight);
 		}
 		graphics.pose().popMatrix();
 	}

@@ -7,7 +7,7 @@ import java.util.Locale;
 import com.google.gson.JsonObject;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.resources.Identifier;
 
 import de.hysky.skyblocker.SkyblockerMod;
@@ -44,7 +44,7 @@ public class SkillsPage implements ProfileViewerPage {
 		for (int i = 0; i < skillWidgets.size(); i++) {
 			int x = (i < 6) ? rootX : column2;
 			int y = rootY + (i % 6) * ROW_GAP;
-			graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, x, y, 0, 0, 109, 26, 109, 26);
+			graphics.blit(GuiPipeline.TEXTURED, TEXTURE, x, y, 0, 0, 109, 26, 109, 26);
 			skillWidgets.get(i).extractRenderState(graphics, mouseX, mouseY, x, y + 3);
 		}
 	}

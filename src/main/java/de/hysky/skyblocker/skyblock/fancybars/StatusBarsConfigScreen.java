@@ -15,6 +15,7 @@ import it.unimi.dsi.fastutil.objects.ObjectObjectMutablePair;
 import org.jspecify.annotations.Nullable;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.PopupScreen;
 import net.minecraft.client.gui.navigation.ScreenAxis;
@@ -23,7 +24,6 @@ import net.minecraft.client.gui.navigation.ScreenPosition;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -60,10 +60,13 @@ public class StatusBarsConfigScreen extends Screen {
 
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-		super.extractRenderState(graphics, mouseX, mouseY, a);
-		graphics.blitSprite(RenderPipelines.GUI_TEXTURED, HOTBAR_TEXTURE, width / 2 - HOTBAR_WIDTH / 2, height - 22, HOTBAR_WIDTH, 22);
-		editBarWidget.extractRenderState(graphics, mouseX, mouseY, a);
+	public void extractRenderState(GuiGraphicsExtractor graphics) {
+		int mouseX = graphics.mouseX();
+		int mouseY = graphics.mouseY();
+		float a = graphics.partialTicks();
+		super.extractRenderState(graphics);
+		graphics.blitSprite(GuiPipeline.TEXTURED, HOTBAR_TEXTURE, width / 2 - HOTBAR_WIDTH / 2, height - 22, HOTBAR_WIDTH, 22);
+		editBarWidget.extractRenderState(graphics);
 
 		Window window = minecraft.getWindow();
 		int scaleFactor = window.calculateScale(0, minecraft.isEnforceUnicode()) - window.getGuiScale() + 3;
@@ -272,7 +275,7 @@ public class StatusBarsConfigScreen extends Screen {
 		super.init();
 		bars.updatePositions(true);
 		editBarWidget = new EditBarWidget(0, 0, this);
-		editBarWidget.visible = false;
+		editBarWidget.setVisible(false);
 		addWidget(editBarWidget); // rendering separately to have it above hotbar
 		Collection<StatusBar> values = bars.statusBars.values();
 		values.forEach(this::setup);
@@ -331,7 +334,7 @@ public class StatusBarsConfigScreen extends Screen {
 		} else if (click.button() == InputConstants.MOUSE_BUTTON_RIGHT) {
 			int x = (int) Math.min(click.x() - 1, width - editBarWidget.getWidth());
 			int y = (int) Math.min(click.y() - 1, height - editBarWidget.getHeight());
-			editBarWidget.visible = true;
+			editBarWidget.setVisible(true);
 			editBarWidget.setStatusBar(statusBar);
 			editBarWidget.setX(x);
 			editBarWidget.setY(y);

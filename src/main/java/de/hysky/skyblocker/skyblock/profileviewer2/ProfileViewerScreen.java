@@ -129,13 +129,16 @@ public final class ProfileViewerScreen extends AbstractProfileViewerScreen {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+	public void extractRenderState(GuiGraphicsExtractor graphics) {
+		int mouseX = graphics.mouseX();
+		int mouseY = graphics.mouseY();
+		float a = graphics.partialTicks();
 		// Reposition everything that is rendering
 		//this.repositionElements();
 		// Render the unselected buttons under the background
 		this.extractTabButtons(graphics, mouseX, mouseY, a, false);
 		// Render the background
-		super.extractRenderState(graphics, mouseX, mouseY, a);
+		super.extractRenderState(graphics);
 		// Render the selected tab on top of the background
 		this.extractTabButtons(graphics, mouseX, mouseY, a, true);
 
@@ -144,7 +147,7 @@ public final class ProfileViewerScreen extends AbstractProfileViewerScreen {
 		// Render the loaded page or some generic loading text
 		if (this.loadedPages.contains(selectedPage)) {
 			for (AbstractWidget widget : selectedPage.getWidgets()) {
-				widget.extractRenderState(graphics, mouseX, mouseY, a);
+				widget.extractRenderState(graphics);
 			}
 		} else {
 			int centreX = this.getBackgroundX() + (BACKGROUND_WIDTH / 2);
@@ -168,7 +171,7 @@ public final class ProfileViewerScreen extends AbstractProfileViewerScreen {
 				continue;
 			}
 
-			tabWidget.extractRenderState(graphics, mouseX, mouseY, a);
+			tabWidget.extractRenderState(graphics);
 		}
 	}
 }

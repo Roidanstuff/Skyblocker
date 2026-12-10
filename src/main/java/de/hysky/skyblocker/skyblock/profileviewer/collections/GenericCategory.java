@@ -14,7 +14,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
@@ -120,7 +120,7 @@ public class GenericCategory implements ProfileViewerPage {
 			int x = rootX + 2 + (i % COLUMNS) * COLUMN_GAP;
 			int y = rootY + 19 + (i / COLUMNS) * ROW_GAP;
 
-			graphics.blit(RenderPipelines.GUI_TEXTURED, BUTTON_TEXTURE, x - 3, y - 3, 0, 0, 22, 22, 22, 22);
+			graphics.blit(GuiPipeline.TEXTURED, BUTTON_TEXTURE, x - 3, y - 3, 0, 0, 22, 22, 22, 22);
 			graphics.item(collections.get(i), x, y);
 
 			ItemStack itemStack = collections.get(i);

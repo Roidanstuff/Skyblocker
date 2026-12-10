@@ -12,7 +12,7 @@ class StyledButtonWidget extends Button {
 	}
 
 	@Override
-	protected void extractContents(GuiGraphicsExtractor context, int mouseX, int mouseY, float deltaTicks) {
+	protected void extractContents(GuiGraphicsExtractor context) {
 		int y = getY() - 1;
 		int y2 = y + getHeight();
 		TopBarWidget.drawButtonBorder(context, getX(), y, y2);

@@ -29,8 +29,8 @@ public class QuickNavConfirmationButton extends QuickNavButton {
 	}
 
 	@Override
-	public void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-		super.extractWidgetRenderState(graphics, mouseX, mouseY, a);
+	public void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
+		super.extractWidgetRenderState(graphics);
 		if (toggled()) return;
 		if (isDoubleClick() == showingConfirmTooltip) return;
 		showingConfirmTooltip = !showingConfirmTooltip;

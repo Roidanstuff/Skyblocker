@@ -113,18 +113,18 @@ public class SkyblockRecipeResults implements RecipeAreaDisplay {
 		this.hoveredResultButton = null;
 
 		for (SkyblockRecipeResultButton resultButton : recipeView ? recipeSlotButtons : resultButtons) {
-			resultButton.extractRenderState(graphics, mouseX, mouseY, delta);
+			resultButton.extractRenderState(graphics);
 
-			if (resultButton.visible && resultButton.isHoveredOrFocused()) this.hoveredResultButton = resultButton;
+			if (resultButton.isVisible() && resultButton.isHoveredOrFocused()) this.hoveredResultButton = resultButton;
 		}
 
 		//Render the page flip buttons
 		if (this.prevPageButton != null) {
-			this.prevPageButton.extractRenderState(graphics, mouseX, mouseY, delta);
+			this.prevPageButton.extractRenderState(graphics);
 		}
 
 		if (this.nextPageButton != null) {
-			this.nextPageButton.extractRenderState(graphics, mouseX, mouseY, delta);
+			this.nextPageButton.extractRenderState(graphics);
 		}
 	}
 

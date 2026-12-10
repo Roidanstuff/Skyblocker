@@ -51,8 +51,10 @@ public class AddWidgetWidget extends AbstractSelectionList<AddWidgetWidget.Entry
 	}
 
 	@Override
-	public void extractWidgetRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float deltaTicks) {
-		super.extractWidgetRenderState(context, mouseX, mouseY, deltaTicks);
+	public void extractWidgetRenderState(GuiGraphicsExtractor context) {
+		int mouseX = context.mouseX();
+		int mouseY = context.mouseY();
+		super.extractWidgetRenderState(context);
 		if (mouseX < getX() - 20 || mouseY < getY() - 20 || mouseX > getRight() + 20 || mouseY > getBottom() + 20) visible = false;
 	}
 
@@ -85,7 +87,7 @@ public class AddWidgetWidget extends AbstractSelectionList<AddWidgetWidget.Entry
 	}
 
 	@Override
-	protected void extractScrollbar(GuiGraphicsExtractor context, int mouseX, int mouseY) {
+	protected void extractScrollbar(GuiGraphicsExtractor context) {
 		if (this.scrollable()) {
 			int x = this.scrollBarX();
 			int y = this.scrollBarY();
@@ -108,7 +110,7 @@ public class AddWidgetWidget extends AbstractSelectionList<AddWidgetWidget.Entry
 		}
 
 		@Override
-		public void extractContent(GuiGraphicsExtractor context, int mouseX, int mouseY, boolean hovered, float tickProgress) {
+		public void extractContent(GuiGraphicsExtractor context, boolean hovered) {
 			if (hovered) {
 				context.fill(getX(), getY(), getX() + getWidth(), getY() + getHeight(), ARGB.white(0.1f));
 			}

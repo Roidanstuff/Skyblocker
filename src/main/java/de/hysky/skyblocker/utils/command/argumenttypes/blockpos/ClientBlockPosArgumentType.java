@@ -14,8 +14,8 @@ import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
 
@@ -62,12 +62,12 @@ public class ClientBlockPosArgumentType implements ArgumentType<ClientPosArgumen
 
 	@Override
 	public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> context, SuggestionsBuilder builder) {
-		if (!(context.getSource() instanceof SharedSuggestionProvider commandSource)) return Suggestions.empty();
+		if (!(context.getSource() instanceof SuggestionContext commandSource)) return Suggestions.empty();
 
 		String string = builder.getRemaining();
-		Collection<SharedSuggestionProvider.TextCoordinates> collection = !string.isEmpty() && string.charAt(0) == '^' ? Collections.singleton(SharedSuggestionProvider.TextCoordinates.DEFAULT_LOCAL) : commandSource.getRelevantCoordinates();
+		Collection<SuggestionContext.TextCoordinates> collection = !string.isEmpty() && string.charAt(0) == '^' ? Collections.singleton(SuggestionContext.TextCoordinates.DEFAULT_LOCAL) : commandSource.getRelevantCoordinates();
 
-		return SharedSuggestionProvider.suggestCoordinates(string, collection, builder, Commands.createValidator(this::parse));
+		return SuggestionContext.suggestCoordinates(string, collection, builder, Commands.createValidator(this::parse));
 	}
 
 	@Override

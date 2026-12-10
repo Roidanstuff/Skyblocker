@@ -12,6 +12,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.components.AbstractContainerWidget;
 import net.minecraft.client.gui.components.AbstractScrollArea;
@@ -30,7 +31,6 @@ import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.input.PreeditEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
@@ -142,9 +142,9 @@ public class CustomizeNameWidget extends AbstractContainerWidget {
 	}
 
 	@Override
-	protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float deltaTicks) {
+	protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
 		graphics.blitSprite(
-				RenderPipelines.GUI_TEXTURED,
+				GuiPipeline.TEXTURED,
 				INNER_SPACE_TEXTURE,
 				getX(),
 				getY(),
@@ -155,7 +155,7 @@ public class CustomizeNameWidget extends AbstractContainerWidget {
 			graphics.text(textRenderer, Component.literal("Insert Style: " + (insertAs == null ? "null" : insertAs.toString())), getX(), getBottom() + 10, -1);
 		}
 		for (AbstractWidget widget : widgets) {
-			widget.extractRenderState(graphics, mouseX, mouseY, deltaTicks);
+			widget.extractRenderState(graphics);
 		}
 	}
 
@@ -386,7 +386,7 @@ public class CustomizeNameWidget extends AbstractContainerWidget {
 		protected void updateWidgetNarration(NarrationElementOutput builder) {}
 
 		@Override
-		protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+		protected void extractContents(GuiGraphicsExtractor graphics) {
 			this.extractDefaultSprite(graphics);
 			this.extractDefaultLabel(graphics.textRenderer());
 		}
@@ -409,7 +409,7 @@ public class CustomizeNameWidget extends AbstractContainerWidget {
 		}
 
 		@Override
-		public void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+		public void extractContents(GuiGraphicsExtractor graphics) {
 			this.extractDefaultSprite(graphics);
 			graphics.fill(getX() + 2, getY() + 2, getRight() - 2, getBottom() - 2, intColor);
 		}
@@ -435,7 +435,7 @@ public class CustomizeNameWidget extends AbstractContainerWidget {
 		}
 
 		@Override
-		protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+		protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
 			if (renderedSelectionStart != selectionStart || renderedSelectionEnd != selectionEnd || updateMePrettyPlease) {
 				renderedSelectionStart = selectionStart;
 				renderedSelectionEnd = selectionEnd;

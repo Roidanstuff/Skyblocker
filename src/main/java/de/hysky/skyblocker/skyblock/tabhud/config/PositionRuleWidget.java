@@ -140,11 +140,11 @@ class PositionRuleWidget extends AbstractContainerWidget {
 	}
 
 	@Override
-	protected void extractWidgetRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float deltaTicks) {
+	protected void extractWidgetRenderState(GuiGraphicsExtractor context) {
 		coordsDisplay.setMessage(Component.literal("x: " + modifiedWidget.rule.relativeX() + ", y: " + modifiedWidget.rule.relativeY()));
 		layout.arrangeElements();
 		for (AbstractWidget widget : widgets) {
-			widget.extractRenderState(context, mouseX, mouseY, deltaTicks);
+			widget.extractRenderState(context);
 		}
 	}
 
@@ -166,7 +166,9 @@ class PositionRuleWidget extends AbstractContainerWidget {
 		}
 
 		@Override
-		protected void extractWidgetRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
+		protected void extractWidgetRenderState(GuiGraphicsExtractor context) {
+			int mouseX = context.mouseX();
+			int mouseY = context.mouseY();
 			hoveredPoint = null;
 			context.text(Minecraft.getInstance().font, getMessage(), getX(), getY(), CommonColors.WHITE, true);
 			context.pose().pushMatrix();

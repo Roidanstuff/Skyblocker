@@ -78,7 +78,8 @@ public class OptionDropdownWidget extends AbstractSelectionList<OptionDropdownWi
 	protected void updateWidgetNarration(NarrationElementOutput builder) {}
 
 	@Override
-	public void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+	public void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
+		float a = graphics.partialTicks();
 		if (isOpen) {
 			if (animationProgress < 1) animationProgress += a * 0.5f;
 			else if (animationProgress != 1) animationProgress = 1;
@@ -98,7 +99,7 @@ public class OptionDropdownWidget extends AbstractSelectionList<OptionDropdownWi
 			graphics.fill(getX() + 1, header.getY() + header.getHeight() + 1, getX() + getWidth() - 2, header.getY() + openedListHeight + header.getHeight() - 1, CommonColors.BLACK);
 		}
 
-		super.extractWidgetRenderState(graphics, mouseX, mouseY, a);
+		super.extractWidgetRenderState(graphics);
 	}
 
 	@Override
@@ -151,7 +152,7 @@ public class OptionDropdownWidget extends AbstractSelectionList<OptionDropdownWi
 		}
 
 		@Override
-		public void extractContent(GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovered, float a) {
+		public void extractContent(GuiGraphicsExtractor graphics, boolean hovered) {
 			int x = this.getX();
 			int y = this.getY();
 			graphics.text(Minecraft.getInstance().font, name, x, y + 1, 0xFFD0D0D0, false);
@@ -177,7 +178,7 @@ public class OptionDropdownWidget extends AbstractSelectionList<OptionDropdownWi
 		}
 
 		@Override
-		public void extractContent(GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovered, float a) {
+		public void extractContent(GuiGraphicsExtractor graphics, boolean hovered) {
 			Matrix3x2fStack matrices = graphics.pose();
 			matrices.pushMatrix();
 			int iconY = this.getY() + 1;

@@ -84,7 +84,9 @@ class ProgressElement extends Element {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor graphics, int x, int y) {
+	public void extractRenderState(GuiGraphicsExtractor graphics) {
+		int x = graphics.mouseX();
+		int y = graphics.mouseY();
 		int componentX = x + PAD_L;
 		if (ico != null) {
 			extractIcon(graphics, ico, x, y + ICO_OFFS);
