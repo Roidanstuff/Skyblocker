@@ -44,7 +44,7 @@ public abstract class QuickNavMixin extends QuickNavScreenMixin {
 			// Render the button behind the main inventory background if it's not toggled or if it's still fading in
 			if (!quickNavButton.toggled() || quickNavButton.getAlpha() < 255) {
 				quickNavButton.setRenderInFront(false);
-				quickNavButton.extractRenderState(graphics, mouseX, mouseY, a);
+				quickNavButton.extractRenderState(graphics);
 			}
 		}
 	}
@@ -57,7 +57,7 @@ public abstract class QuickNavMixin extends QuickNavScreenMixin {
 		if (this.quickNavButtons != null) for (QuickNavButton quickNavButton : this.quickNavButtons) {
 			if (quickNavButton.toggled()) {
 				quickNavButton.setRenderInFront(true);
-				quickNavButton.extractRenderState(graphics, mouseX, mouseY, a);
+				quickNavButton.extractRenderState(graphics);
 			}
 		}
 	}

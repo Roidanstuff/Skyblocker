@@ -20,8 +20,8 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.Hud;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
@@ -60,7 +60,7 @@ public abstract class HudMixin {
 
 			// slot lock
 			if (HotbarSlotLock.isLocked(index)) {
-				graphics.blitSprite(RenderPipelines.GUI_TEXTURED, SLOT_LOCK_ICON.get(), x, y, 16, 16);
+				graphics.blitSprite(GuiPipeline.TEXTURED, SLOT_LOCK_ICON.get(), x, y, 16, 16);
 			}
 
 			//item protection

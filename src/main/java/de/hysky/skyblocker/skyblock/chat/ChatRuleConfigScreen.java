@@ -16,6 +16,7 @@ import org.jspecify.annotations.Nullable;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.ActiveTextCollector;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.TextAlignment;
 import net.minecraft.client.gui.components.AbstractContainerWidget;
 import net.minecraft.client.gui.components.AbstractScrollArea;
@@ -40,7 +41,6 @@ import net.minecraft.client.gui.layouts.SpacerElement;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.ClickEvent;
@@ -462,7 +462,7 @@ public class ChatRuleConfigScreen extends Screen {
 		}
 
 		@Override
-		protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+		protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
 			graphics.fakeItem(stack, getX(), getY());
 		}
 
@@ -493,8 +493,8 @@ public class ChatRuleConfigScreen extends Screen {
 		}
 
 		@Override
-		protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-			graphics.blitSprite(RenderPipelines.GUI_TEXTURED, SEARCH_ICON_TEXTURE, this.getX(), this.getY(), this.getWidth(), this.getHeight());
+		protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
+			graphics.blitSprite(GuiPipeline.TEXTURED, SEARCH_ICON_TEXTURE, this.getX(), this.getY(), this.getWidth(), this.getHeight());
 		}
 
 		@Override
@@ -542,15 +542,17 @@ public class ChatRuleConfigScreen extends Screen {
 		}
 
 		@Override
-		protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+		protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
+			int mouseX = graphics.mouseX();
+			int mouseY = graphics.mouseY();
 			graphics.enableScissor(this.getX(), this.getY(), this.getX() + this.width, this.getY() + this.height);
 
 			for (AbstractWidget clickableWidget : this.children) {
-				clickableWidget.extractRenderState(graphics, mouseX, mouseY, a);
+				clickableWidget.extractRenderState(graphics);
 			}
 
 			graphics.disableScissor();
-			this.extractScrollbar(graphics, mouseX, mouseY);
+			this.extractScrollbar(graphics);
 		}
 
 		@Override

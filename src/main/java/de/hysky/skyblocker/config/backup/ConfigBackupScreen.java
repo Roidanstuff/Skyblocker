@@ -156,7 +156,9 @@ public class ConfigBackupScreen extends Screen {
 		}
 
 		@Override
-		public void extractContent(GuiGraphicsExtractor context, int mouseX, int mouseY, boolean hovered, float deltaTicks) {
+		public void extractContent(GuiGraphicsExtractor context, boolean hovered) {
+			int mouseX = context.mouseX();
+			int mouseY = context.mouseY();
 			context.centeredText(font, path.getFileName().toString(), this.getContentXMiddle(), this.getY() + 7, 0xFFFFFFFF);
 			if (isMouseOver(mouseX, mouseY)) context.requestCursor(CursorTypes.POINTING_HAND);
 		}
@@ -250,8 +252,8 @@ public class ConfigBackupScreen extends Screen {
 		}
 
 		@Override
-		protected void extractScrollbar(GuiGraphicsExtractor context, int mouseX, int mouseY) {
-			super.extractScrollbar(context, mouseX, mouseY);
+		protected void extractScrollbar(GuiGraphicsExtractor context) {
+			super.extractScrollbar(context);
 			if (this.scrollable()) {
 				int scrollBarX = scrollBarX();
 				int listWidgetY = getY();
@@ -292,7 +294,7 @@ public class ConfigBackupScreen extends Screen {
 		}
 
 		@Override
-		public void extractContent(GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovered, float deltaTicks) {
+		public void extractContent(GuiGraphicsExtractor graphics, boolean hovered) {
 			int color = 0xFFFFFFFF;
 			if (path != null && changedPaths.contains(path)) {
 				color = 0xFFFFFF55;

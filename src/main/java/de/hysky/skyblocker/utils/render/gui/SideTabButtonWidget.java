@@ -1,11 +1,11 @@
 package de.hysky.skyblocker.utils.render.gui;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.ImageButton;
 import net.minecraft.client.gui.components.WidgetSprites;
 import net.minecraft.client.gui.screens.recipebook.RecipeBookTabButton;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 
@@ -27,11 +27,11 @@ public class SideTabButtonWidget extends ImageButton {
 	}
 
 	@Override
-	public void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+	public void extractContents(GuiGraphicsExtractor graphics) {
 		Identifier identifier = sprites.get(true, this.selected);
 		int x = getX();
 		if (this.selected) x -= 2;
-		graphics.blitSprite(RenderPipelines.GUI_TEXTURED, identifier, x, this.getY(), this.width, this.height);
+		graphics.blitSprite(GuiPipeline.TEXTURED, identifier, x, this.getY(), this.width, this.height);
 		graphics.item(icon, x + 9, getY() + 5);
 	}
 

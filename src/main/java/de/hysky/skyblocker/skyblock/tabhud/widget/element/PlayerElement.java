@@ -39,7 +39,9 @@ public class PlayerElement extends Element {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor graphics, int x, int y) {
+	public void extractRenderState(GuiGraphicsExtractor graphics) {
+		int x = graphics.mouseX();
+		int y = graphics.mouseY();
 		PlayerFaceExtractor.extractRenderState(graphics, tex, x, y, iconDim, true, false, -1);
 		graphics.text(txtRend, name, x + iconDim + PAD_S, y + textYOffset, CommonColors.WHITE, false);
 	}

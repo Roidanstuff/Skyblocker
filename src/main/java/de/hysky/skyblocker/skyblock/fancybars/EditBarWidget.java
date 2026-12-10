@@ -88,7 +88,10 @@ public class EditBarWidget extends AbstractContainerWidget {
 	public int insideMouseY = 0;
 
 	@Override
-	protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+	protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
+		int mouseX = graphics.mouseX();
+		int mouseY = graphics.mouseY();
+		float a = graphics.partialTicks();
 		if (isHovered()) {
 			insideMouseX = mouseX;
 			insideMouseY = mouseY;
@@ -101,8 +104,9 @@ public class EditBarWidget extends AbstractContainerWidget {
 		matrices.pushMatrix();
 		matrices.translate(getX(), getY());
 		TooltipRenderUtil.extractTooltipBackground(graphics, 0, 0, getWidth(), getHeight(), null);
-		nameWidget.extractRenderState(graphics, mouseX, mouseY, a);
-		for (AbstractWidget option : options) option.extractRenderState(graphics, mouseX - getX(), mouseY - getY(), a);
+		nameWidget.extractRenderState(graphics);
+		// TODO 26.4: options used to receive mouse coordinates relative to this widget; check hover still lines up under the pose translation
+		for (AbstractWidget option : options) option.extractRenderState(graphics);
 		matrices.popMatrix();
 	}
 
@@ -191,7 +195,10 @@ public class EditBarWidget extends AbstractContainerWidget {
 		}
 
 		@Override
-		protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+		protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
+			int mouseX = graphics.mouseX();
+			int mouseY = graphics.mouseY();
+			float a = graphics.partialTicks();
 			if (isMouseOver(mouseX, mouseY)) {
 				graphics.fill(getX(), getY(), getRight(), getBottom(), 0x20FFFFFF);
 			}

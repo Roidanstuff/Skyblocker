@@ -177,8 +177,8 @@ public class WidgetsConfigurationScreen extends Screen {
 	}
 
 	@Override
-	public void extractBackground(GuiGraphicsExtractor context, int mouseX, int mouseY, float deltaTicks) {
-		super.extractBackground(context, mouseX, mouseY, deltaTicks);
+	public void extractBackground(GuiGraphicsExtractor context) {
+		super.extractBackground(context);
 		Component text = Component.translatable("skyblocker.config.hud.screen.rightClick");
 		int textWidth = font.width(text);
 		// FIXME transparency and shadow
@@ -196,8 +196,11 @@ public class WidgetsConfigurationScreen extends Screen {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float deltaTicks) {
-		super.extractRenderState(context, mouseX, mouseY, deltaTicks);
+	public void extractRenderState(GuiGraphicsExtractor context) {
+		int mouseX = context.mouseX();
+		int mouseY = context.mouseY();
+		float deltaTicks = context.partialTicks();
+		super.extractRenderState(context);
 		Matrix3x2fStack matrices = context.pose();
 		float scale = TabHud.getScaleFactor();
 		matrices.pushMatrix();
@@ -223,12 +226,12 @@ public class WidgetsConfigurationScreen extends Screen {
 			ScreenRectangle rect = selectedWidget.widget.getRectangle().transformAxisAligned(scaleMatrix);
 			GuiHelper.border(context, rect.left() - 1, rect.top() - 1, rect.width() + 2, rect.height() + 2, CommonColors.GREEN);
 		}
-		topBarWidget.visible = selectedWidget == null || selectedWidget.widget.getY() >= 16;
+		topBarWidget.setVisible(selectedWidget == null || selectedWidget.widget.getY() >= 16);
 
-		sidePanelWidget.extractRenderState(context, mouseX, mouseY, deltaTicks);
+		sidePanelWidget.extractRenderState(context);
 		// Render on top of everything
-		topBarWidget.extractRenderState(context, mouseX, mouseY, deltaTicks);
-		addWidgetWidget.extractRenderState(context, mouseX, mouseY, deltaTicks);
+		topBarWidget.extractRenderState(context);
+		addWidgetWidget.extractRenderState(context);
 
 		if (currentLocation != Utils.getLocation()) {
 			context.centeredText(font, Component.translatable("skyblocker.config.hud.screen.locationWarning[0]"), width / 2, height - 30, 0xFFFFFFFF);

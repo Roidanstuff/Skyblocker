@@ -20,6 +20,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.AbstractContainerWidget;
 import net.minecraft.client.gui.components.AbstractScrollArea;
 import net.minecraft.client.gui.components.AbstractWidget;
@@ -40,7 +41,6 @@ import net.minecraft.client.gui.screens.recipebook.RecipeBookTabButton;
 import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
@@ -231,8 +231,8 @@ class AccessoriesHelperWidget extends AbstractContainerWidget implements Hovered
 
 	private void updatePageSwitcher() {
 		pageText.setMessage(Component.translatable("gui.recipebook.page", page + 1, getPageCount()));
-		prevPageButton.visible = page > 0;
-		nextPageButton.visible = page < getPageCount() - 1;
+		prevPageButton.setVisible(page > 0);
+		nextPageButton.setVisible(page < getPageCount() - 1);
 		layout.arrangeElements();
 	}
 
@@ -254,12 +254,12 @@ class AccessoriesHelperWidget extends AbstractContainerWidget implements Hovered
 	}
 
 	@Override
-	protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-		graphics.blitSprite(RenderPipelines.GUI_TEXTURED, TEXTURE, getX(), getY(), getWidth(), getHeight());
+	protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
+		graphics.blitSprite(GuiPipeline.TEXTURED, TEXTURE, getX(), getY(), getWidth(), getHeight());
 		String prevHighlighted = AccessoriesContainerSolver.INSTANCE.highlightedAccessory;
 		AccessoriesContainerSolver.INSTANCE.highlightedAccessory = null;
 		for (AbstractWidget widget : widgets) {
-			widget.extractRenderState(graphics, mouseX, mouseY, a);
+			widget.extractRenderState(graphics);
 		}
 		if (!ItemRepository.filesImported() || TooltipInfoType.ACCESSORIES.getData() == null) {
 			refreshWhenDoneLoading = true;
@@ -308,8 +308,8 @@ class AccessoriesHelperWidget extends AbstractContainerWidget implements Hovered
 		}
 
 		@Override
-		protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-			graphics.blitSprite(RenderPipelines.GUI_TEXTURED, textures.get(true, isHovered()), getX(), getY(), getWidth(), getHeight());
+		protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
+			graphics.blitSprite(GuiPipeline.TEXTURED, textures.get(true, isHovered()), getX(), getY(), getWidth(), getHeight());
 			if (isHovered()) graphics.requestCursor(CursorTypes.POINTING_HAND);
 		}
 
@@ -328,15 +328,15 @@ class AccessoriesHelperWidget extends AbstractContainerWidget implements Hovered
 		}
 
 		@Override
-		public void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+		public void extractContents(GuiGraphicsExtractor graphics) {
 			int x = this.getX();
 			if (this.toggled) x -= 2;
 
-			graphics.blitSprite(RenderPipelines.GUI_TEXTURED, this.sprites.get(true, this.toggled), x, this.getY(), this.width, this.height);
+			graphics.blitSprite(GuiPipeline.TEXTURED, this.sprites.get(true, this.toggled), x, this.getY(), this.width, this.height);
 
 			int offset = this.toggled ? -2 : 0;
 			WidgetSprites buttonTextures = this.toggled ? RecipeBookPage.PAGE_FORWARD_SPRITES : RecipeBookPage.PAGE_BACKWARD_SPRITES;
-			graphics.blitSprite(RenderPipelines.GUI_TEXTURED,
+			graphics.blitSprite(GuiPipeline.TEXTURED,
 					buttonTextures.get(false, isHovered()),
 					getX() + offset + 9,
 					getY() + (getHeight() - 17) / 2,
@@ -370,8 +370,10 @@ class AccessoriesHelperWidget extends AbstractContainerWidget implements Hovered
 		}
 
 		@Override
-		protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-			super.extractWidgetRenderState(graphics, mouseX, mouseY, a);
+		protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
+			int mouseX = graphics.mouseX();
+			int mouseY = graphics.mouseY();
+			super.extractWidgetRenderState(graphics);
 			ItemStack stack = getDisplayStack();
 			if (isHovered() && stack != null && source != null) {
 				source.extractTooltip(graphics, mouseX, mouseY);

@@ -87,9 +87,9 @@ public abstract class AbstractWaypointsScreen<T extends Screen> extends Screen {
 	}
 
 	protected void setPopup(LayoutElement w, int x, int y) {
-		if (w == null) popupContainer.visible = false;
+		if (w == null) popupContainer.setVisible(false);
 		else {
-			popupContainer.visible = true;
+			popupContainer.setVisible(true);
 			popupContainer.setWidget(w);
 			popupContainer.setPosition(
 					Math.clamp(x, 0, width - popupContainer.getWidth()),
@@ -217,7 +217,9 @@ public abstract class AbstractWaypointsScreen<T extends Screen> extends Screen {
 		}
 
 		@Override
-		protected void extractWidgetRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float deltaTicks) {
+		protected void extractWidgetRenderState(GuiGraphicsExtractor context) {
+			int mouseX = context.mouseX();
+			int mouseY = context.mouseY();
 			// Set the cursor to default to prevent widgets from below taking over the shape when they cannot be interacted with
 			if (this.isHovered()) {
 				context.requestCursor(CursorType.DEFAULT);
@@ -226,7 +228,7 @@ public abstract class AbstractWaypointsScreen<T extends Screen> extends Screen {
 			context.fill(getX(), getY(), getRight(), getBottom(), ARGB.color(0.6f, 0));
 			GuiHelper.border(context, getX(), getY(), getWidth(), getHeight(), CommonColors.WHITE);
 			for (AbstractWidget child : children) {
-				child.extractRenderState(context, mouseX, mouseY, deltaTicks);
+				child.extractRenderState(context);
 			}
 			if (!isFocused() &&
 					(mouseX <= getX() - 50 || mouseX >= getRight() + 50 || mouseY <= getY() - 50 || mouseY >= getBottom() + 50)) visible = false;

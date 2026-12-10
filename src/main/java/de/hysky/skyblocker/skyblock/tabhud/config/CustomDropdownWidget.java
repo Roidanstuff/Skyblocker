@@ -5,7 +5,7 @@ import java.util.function.Consumer;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Style;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
@@ -66,7 +66,7 @@ class CustomDropdownWidget<T> extends DropdownWidget<T> {
 		protected void extractListBackground(GuiGraphicsExtractor graphics) {
 			graphics.enableScissor(this.getX(), this.getY() - 1, this.getRight(), this.getBottom() + 2);
 			graphics.fill(getX(), getY() - 3, getRight(), getBottom() + 2, ARGB.black(0.4f));
-			graphics.blitSprite(RenderPipelines.GUI_TEXTURED, TEXTURE, this.getX(), this.getY() - 3, this.getWidth(), this.getHeight() + 5);
+			graphics.blitSprite(GuiPipeline.TEXTURED, TEXTURE, this.getX(), this.getY() - 3, this.getWidth(), this.getHeight() + 5);
 			graphics.disableScissor();
 		}
 	}
@@ -77,7 +77,7 @@ class CustomDropdownWidget<T> extends DropdownWidget<T> {
 		}
 
 		@Override
-		public void extractContent(GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovered, float deltaTicks) {
+		public void extractContent(GuiGraphicsExtractor graphics, boolean hovered) {
 			if (entry != firstEntry) {
 				graphics.horizontalLine(this.getX(), this.getX() + this.getWidth(), this.getY(), ARGB.color(15, 0));
 			}

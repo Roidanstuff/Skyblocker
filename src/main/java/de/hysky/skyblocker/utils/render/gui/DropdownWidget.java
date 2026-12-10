@@ -84,9 +84,12 @@ public class DropdownWidget<T> extends AbstractContainerWidget {
 	}
 
 	@Override
-	protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
-		dropdownList.visible = open;
-		dropdownList.extractRenderState(graphics, mouseX, mouseY, delta);
+	protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
+		int mouseX = graphics.mouseX();
+		int mouseY = graphics.mouseY();
+		float delta = graphics.partialTicks();
+		dropdownList.setVisible(open);
+		dropdownList.extractRenderState(graphics);
 		extractHeader(graphics, mouseX, mouseY, delta);
 		if (isMouseOver(mouseX, mouseY)) graphics.requestCursor(CursorTypes.POINTING_HAND);
 	}
@@ -203,7 +206,7 @@ public class DropdownWidget<T> extends AbstractContainerWidget {
 
 
 		@Override
-		protected void extractScrollbar(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+		protected void extractScrollbar(GuiGraphicsExtractor graphics) {
 			if (this.scrollable()) {
 				int i = this.scrollBarX();
 				int j = this.scrollerHeight();
@@ -279,7 +282,7 @@ public class DropdownWidget<T> extends AbstractContainerWidget {
 		}
 
 		@Override
-		public void extractContent(GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovered, float deltaTicks) {
+		public void extractContent(GuiGraphicsExtractor graphics, boolean hovered) {
 			// drawScrollableText does some weird stuff with the y value, so we put startY = y and endY = y + 11 which makes the text render on the same line as the tick mark below (y + 2).
 			graphics.textRenderer(GuiGraphicsExtractor.HoveredTextEffects.NONE).acceptScrollingWithDefaultCenter(formatter.apply(entry).copy().withStyle(Style.EMPTY.withUnderlined(hovered)), this.getX() + 10, this.getX() + this.getWidth(), this.getY(), this.getY() + 11);
 			if (selected == this.entry) {

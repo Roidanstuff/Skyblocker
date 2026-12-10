@@ -32,7 +32,9 @@ public class PlainTextElement extends Element {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor graphics, int x, int y) {
+	public void extractRenderState(GuiGraphicsExtractor graphics) {
+		int x = graphics.mouseX();
+		int y = graphics.mouseY();
 		int yOffset = 0;
 		for (Component line : lines) {
 			graphics.text(txtRend, line, x + PAD_L, y + yOffset, CommonColors.WHITE, false);

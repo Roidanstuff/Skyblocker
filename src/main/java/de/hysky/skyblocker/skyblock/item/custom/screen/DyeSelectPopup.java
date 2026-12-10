@@ -46,8 +46,8 @@ public class DyeSelectPopup extends AbstractPopupScreen {
 	}
 
 	@Override
-	public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-		super.extractBackground(graphics, mouseX, mouseY, a);
+	public void extractBackground(GuiGraphicsExtractor graphics) {
+		super.extractBackground(graphics);
 		extractPopupBackground(graphics, scrollableLayout.getX(), scrollableLayout.getY(), scrollableLayout.getWidth(), scrollableLayout.getHeight());
 	}
 
@@ -171,7 +171,8 @@ public class DyeSelectPopup extends AbstractPopupScreen {
 		}
 
 		@Override
-		protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+		protected void extractContents(GuiGraphicsExtractor graphics) {
+			float a = graphics.partialTicks();
 			this.extractDefaultSprite(graphics);
 			graphics.item(dyeStack, this.getX() + TEXT_OFFSET, this.getY() + 1);
 			extractName(graphics, a);

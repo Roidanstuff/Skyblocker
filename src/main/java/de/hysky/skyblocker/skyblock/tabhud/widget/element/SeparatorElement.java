@@ -23,7 +23,9 @@ public class SeparatorElement extends Element {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor graphics, int x, int y) {
+	public void extractRenderState(GuiGraphicsExtractor graphics) {
+		int x = graphics.mouseX();
+		int y = graphics.mouseY();
 		int parentWidth = this.getParent().getWidth();
 		if (text != null && !text.equals(Component.nullToEmpty(""))) {
 			graphics.fill(x - (ElementBasedWidget.BORDER_SZE_E / 2), y + this.height / 2, x + 2, y + this.height / 2 + 1, 0xFF55FFFF);
