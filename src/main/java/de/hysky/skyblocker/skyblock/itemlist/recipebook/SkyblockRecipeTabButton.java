@@ -3,8 +3,9 @@ package de.hysky.skyblocker.skyblock.itemlist.recipebook;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.ImageButton;
-import net.minecraft.client.gui.screens.recipebook.RecipeBookTabButton;
 import net.minecraft.world.item.ItemStack;
+
+import de.hysky.skyblocker.utils.render.gui.SideTabButtonWidget;
 
 /**
  * Based off {@link net.minecraft.client.gui.screens.recipebook.RecipeBookTabButton}
@@ -14,7 +15,7 @@ public class SkyblockRecipeTabButton extends ImageButton {
 	private boolean selected;
 
 	protected SkyblockRecipeTabButton(ItemStack icon) {
-		super(0, 0, 35, 27, RecipeBookTabButton.SPRITES, _ -> {});
+		super(0, 0, 35, 27, SideTabButtonWidget.TAB_SPRITES, _ -> {});
 		this.icon = icon;
 	}
 

@@ -19,7 +19,6 @@ import org.slf4j.LoggerFactory;
 
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.MouseHandler;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
@@ -38,7 +37,6 @@ import de.hysky.skyblocker.SkyblockerMod;
 import de.hysky.skyblocker.annotations.Init;
 import de.hysky.skyblocker.config.SkyblockerConfigManager;
 import de.hysky.skyblocker.events.SkyblockEvents;
-import de.hysky.skyblocker.mixins.accessors.AbstractContainerScreenAccessor;
 import de.hysky.skyblocker.mixins.accessors.SlotAccessor;
 import de.hysky.skyblocker.skyblock.item.wikilookup.WikiLookupManager;
 import de.hysky.skyblocker.utils.ItemUtils;
@@ -175,29 +173,30 @@ public class SkyblockInventoryScreen extends InventoryScreen implements HoveredI
 		int mouseY = graphics.mouseY();
 		super.extractSlots(graphics);
 
-		for (Slot equipmentSlot : equipmentSlots) {
-			boolean hovered = hoveredSlot == null && isHovering(equipmentSlot.x, equipmentSlot.y, 16, 16, mouseX, mouseY);
-
-			if (hovered) graphics.blitSprite(GuiPipeline.TEXTURED, AbstractContainerScreenAccessor.getSLOT_HIGHLIGHT_BACK_SPRITE(), equipmentSlot.x - 4, equipmentSlot.y - 4, 24, 24);
-
-			extractSlot(graphics, equipmentSlot, mouseX, mouseY);
-
-			if (hovered) graphics.blitSprite(GuiPipeline.TEXTURED, AbstractContainerScreenAccessor.getSLOT_HIGHLIGHT_FRONT_SPRITE(), equipmentSlot.x - 4, equipmentSlot.y - 4, 24, 24);
-		}
-	}
-
-	@Override
-	protected void extractTooltip(GuiGraphicsExtractor graphics, int x, int y) {
-		super.extractTooltip(graphics, x, y);
-
+		// Equipment slots are drawn by hand: they are not part of the menu, so they must not become slot widgets
+		// (a click on one would be sent to the server as a click on a real inventory slot).
 		hoveredItem = null;
-		if (!menu.getCarried().isEmpty()) return;
-
 		for (Slot equipmentSlot : equipmentSlots) {
-			if (isHovering(equipmentSlot.x, equipmentSlot.y, 16, 16, x, y) && equipmentSlot.hasItem()) {
-				ItemStack itemStack = equipmentSlot.getItem();
-				graphics.setTooltipForNextFrame(this.font, itemStack, x, y);
-				hoveredItem = itemStack;
+			int x = leftPos + equipmentSlot.x;
+			int y = topPos + equipmentSlot.y;
+			boolean hovered = getHoveredSlot() == null && isHovering(equipmentSlot.x, equipmentSlot.y, 16, 16, mouseX, mouseY);
+
+			if (hovered) graphics.blitSprite(GuiPipeline.TEXTURED, SLOT_HIGHLIGHT_BACK_SPRITE, x - 4, y - 4, 24, 24);
+
+			ItemStack stack = equipmentSlot.getItem();
+			Identifier noItemIcon = equipmentSlot.getNoItemIcon();
+			if (stack.isEmpty() && noItemIcon != null) {
+				graphics.blitSprite(GuiPipeline.TEXTURED, noItemIcon, x, y, 16, 16);
+			} else {
+				graphics.item(stack, x, y);
+				graphics.itemDecorations(this.font, stack, x, y);
+			}
+
+			if (hovered) graphics.blitSprite(GuiPipeline.TEXTURED, SLOT_HIGHLIGHT_FRONT_SPRITE, x - 4, y - 4, 24, 24);
+
+			if (hovered && !stack.isEmpty() && menu.getCarried().isEmpty()) {
+				graphics.setTooltipForNextFrame(this.font, stack, mouseX, mouseY);
+				hoveredItem = stack;
 			}
 		}
 	}
@@ -232,8 +231,8 @@ public class SkyblockInventoryScreen extends InventoryScreen implements HoveredI
 		if (client.isWindowActive() && client.player != null) {
 			var mouse = client.mouseHandler;
 			var window = client.getWindow();
-			var mouseX = MouseHandler.getScaledXPos(window, mouse.xpos());
-			var mouseY = MouseHandler.getScaledYPos(window, mouse.ypos());
+			var mouseX = mouse.getScaledXPos(window);
+			var mouseY = mouse.getScaledYPos(window);
 
 			for (Slot equipmentSlot : equipmentSlots) {
 				if (isHovering(equipmentSlot.x, equipmentSlot.y, 16, 16, mouseX, mouseY)) {
@@ -246,11 +245,14 @@ public class SkyblockInventoryScreen extends InventoryScreen implements HoveredI
 		return super.keyPressed(input);
 	}
 
+	private static final Identifier SLOT_HIGHLIGHT_BACK_SPRITE = Identifier.withDefaultNamespace("container/slot_highlight_back");
+	private static final Identifier SLOT_HIGHLIGHT_FRONT_SPRITE = Identifier.withDefaultNamespace("container/slot_highlight_front");
+
 	private static class EquipmentSlot extends Slot {
 		private final Identifier noItemIcon;
 
 		private EquipmentSlot(Container inventory, int index, int x, int y, Identifier noItemIcon) {
-			super(inventory, index, x, y);
+			super(inventory, index, x, y, Slot.Section.EQUIPMENT);
 			this.noItemIcon = noItemIcon;
 		}
 

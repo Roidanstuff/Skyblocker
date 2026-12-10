@@ -1,13 +1,14 @@
 package de.hysky.skyblocker.mixins.accessors;
 
+import org.jspecify.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Mutable;
 import org.spongepowered.asm.mixin.gen.Accessor;
+import org.spongepowered.asm.mixin.gen.Invoker;
 
+import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.resources.Identifier;
 import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.minecraft.world.inventory.Slot;
 
 @Mixin(AbstractContainerScreen.class)
 public interface AbstractContainerScreenAccessor {
@@ -33,16 +34,6 @@ public interface AbstractContainerScreenAccessor {
 	@Mutable
 	void setHandler(AbstractContainerMenu handler);
 
-	@Accessor("hoveredSlot")
-	Slot getFocusedSlot();
-
-	@Accessor
-	static Identifier getSLOT_HIGHLIGHT_BACK_SPRITE() {
-		throw new UnsupportedOperationException();
-	}
-
-	@Accessor
-	static Identifier getSLOT_HIGHLIGHT_FRONT_SPRITE() {
-		throw new UnsupportedOperationException();
-	}
+	@Invoker("getHoveredSlot")
+	@Nullable SlotWidget invokeGetHoveredSlot();
 }

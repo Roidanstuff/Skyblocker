@@ -38,11 +38,11 @@ import net.minecraft.world.inventory.Slot;
 
 import de.hysky.skyblocker.SkyblockerMod;
 import de.hysky.skyblocker.annotations.Init;
-import de.hysky.skyblocker.mixins.accessors.AbstractContainerScreenAccessor;
 import de.hysky.skyblocker.skyblock.itemlist.ItemRepository;
 import de.hysky.skyblocker.utils.EnchantedBookUtils;
 import de.hysky.skyblocker.utils.Formatters;
 import de.hysky.skyblocker.utils.NEURepoManager;
+import de.hysky.skyblocker.utils.ScreenUtils;
 import de.hysky.skyblocker.utils.TextTransformer;
 import de.hysky.skyblocker.utils.Utils;
 import de.hysky.skyblocker.utils.networth.NetworthCalculator;
@@ -231,7 +231,7 @@ public class ValueBreakdownPopup extends AbstractPopupScreen {
 			if (screen instanceof AbstractContainerScreen<?> handledScreen) {
 				ScreenKeyboardEvents.afterKeyPress(screen).register((_, key) -> {
 					if (!KEY_BINDING.matches(key)) return;
-					Slot slot = ((AbstractContainerScreenAccessor) handledScreen).getFocusedSlot();
+					Slot slot = ScreenUtils.getHoveredSlot(handledScreen);
 					if (slot == null || !slot.hasItem()) return;
 					NetworthResult networth = NetworthCalculator.getItemNetworth(slot.getItem());
 					if (networth.price() > 0) client.gui.setScreen(new ValueBreakdownPopup(screen, networth));

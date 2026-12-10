@@ -12,6 +12,7 @@ import it.unimi.dsi.fastutil.ints.Int2BooleanOpenHashMap;
 import it.unimi.dsi.fastutil.objects.Object2DoubleMap;
 import org.apache.commons.lang3.math.NumberUtils;
 import org.joml.Matrix3x2fStack;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -22,6 +23,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
+import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
@@ -104,7 +106,7 @@ public class AuctionBrowserScreen extends AbstractCustomHypixelGUI<AuctionHouseS
 		resetFiltersButton.setTooltip(Tooltip.create(Component.literal("Reset Filters")));
 		resetFiltersButton.setTooltipDelay(Duration.ofMillis(500));
 
-		addRenderableWidget(new Button.Builder(Component.literal("<"), _ -> this.clickSlot(BACK_BUTTON_SLOT))
+		addRenderableWidget(Button.builder(Component.literal("<"), _ -> this.clickSlot(BACK_BUTTON_SLOT))
 				.pos(leftPos + 98, topPos + 4)
 				.size(12, 12)
 				.build());
@@ -178,21 +180,29 @@ public class AuctionBrowserScreen extends AbstractCustomHypixelGUI<AuctionHouseS
 
 		matrices.popMatrix();
 
-		this.extractTooltip(graphics, mouseX, mouseY);
 	}
 
 	@Override
-	protected void extractSlot(GuiGraphicsExtractor graphics, Slot slot, int mouseX, int mouseY) {
-		if (SkyblockerConfigManager.get().uiAndVisuals.fancyAuctionHouse.highlightCheapBIN && slot.hasItem() && isSlotHighlighted.getOrDefault(slot.index, false)) {
-			GuiHelper.border(graphics, slot.x, slot.y, 16, 16, new Color(0, 255, 0, 100).getRGB());
+	protected void updateSlotWidgets() {
+		List<SlotWidget> widgets = new ArrayList<>();
+		for (Slot slot : menu.slots) {
+			widgets.add(new SlotWidget(slot, minecraft, imageWidth, leftPos, topPos, SlotWidget.defaultTooltip(minecraft)) {
+				@Override
+				protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
+					if (SkyblockerConfigManager.get().uiAndVisuals.fancyAuctionHouse.highlightCheapBIN && slot.hasItem() && isSlotHighlighted.getOrDefault(slot.index, false)) {
+						GuiHelper.border(graphics, getX() + 1, getY() + 1, 16, 16, new Color(0, 255, 0, 100).getRGB());
+					}
+					super.extractWidgetRenderState(graphics);
+				}
+			});
 		}
-		super.extractSlot(graphics, slot, mouseX, mouseY);
+		setSlotWidgets(widgets);
 	}
 
 	@Override
-	protected void slotClicked(Slot slot, int slotId, int button, ContainerInput actionType) {
+	protected void slotClicked(@Nullable SlotWidget slotWidget, int slotId, int button, ContainerInput actionType) {
 		if (slotId >= menu.getRowCount() * 9) return;
-		super.slotClicked(slot, slotId, button, actionType);
+		super.slotClicked(slotWidget, slotId, button, actionType);
 	}
 
 	@Override
@@ -357,7 +367,9 @@ public class AuctionBrowserScreen extends AbstractCustomHypixelGUI<AuctionHouseS
 	}
 
 	@Override
-	protected boolean hasClickedOutside(double mouseX, double mouseY, int left, int top) {
+	protected boolean hasClickedOutside(double mouseX, double mouseY) {
+		int left = this.leftPos;
+		int top = this.topPos;
 		return mouseX < (double) left - 32 || mouseY < (double) top || mouseX >= (double) (left + this.imageWidth) || mouseY >= (double) (top + this.imageHeight);
 	}
 

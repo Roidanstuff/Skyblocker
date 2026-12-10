@@ -28,7 +28,6 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.crafting.display.RecipeDisplay;
 
-import de.hysky.skyblocker.mixins.accessors.RecipeBookComponentAccessor;
 import de.hysky.skyblocker.utils.FunUtils;
 import de.hysky.skyblocker.utils.render.gui.CyclingTextureWidget;
 
@@ -60,16 +59,25 @@ public class SkyblockRecipeBookComponent extends RecipeBookComponent<NoopRecipeB
 		super(new NoopRecipeBookMenu(screenHandler.containerId), List.of());
 	}
 
+	// The parent keeps these private in 26.4; initVisuals needs them to position the book
+	private int screenWidth;
+	private int screenHeight;
+
 	@Override
-	public void init(int parentWidth, int parentHeight, Minecraft client, boolean narrow) {
-		super.init(parentWidth, parentHeight, client, narrow);
+	public void init(int screenWidth, int screenHeight, Minecraft client) {
+		// Set before super.init, which calls initVisuals
+		this.screenWidth = screenWidth;
+		this.screenHeight = screenHeight;
+		super.init(screenWidth, screenHeight, client);
 	}
 
 	@Override
 	protected void initVisuals() {
 		this.xOffset = this.widthTooNarrow ? 0 : OFFSET_X_POSITION;
-		int left = accessor().invokeGetXOrigin();
-		int top = accessor().invokeGetYOrigin();
+		// 26.4: the recipe book is a widget positioned by initVisuals (replacing the old getXOrigin/getYOrigin)
+		this.setPosition((this.screenWidth - IMAGE_WIDTH) / 2 - this.xOffset, (this.screenHeight - IMAGE_HEIGHT) / 2);
+		int left = this.getX();
+		int top = this.getY();
 
 		// Init Search Field only once
 		if (this.searchBox == null) {
@@ -78,6 +86,8 @@ public class SkyblockRecipeBookComponent extends RecipeBookComponent<NoopRecipeB
 			this.searchBox.setTextColor(CommonColors.WHITE);
 			this.searchBox.setValue(lastSearch);
 			this.searchBox.setHint(SEARCH_HINT);
+			// 26.4 updates the search from the box's responder instead of after each key press
+			this.searchBox.setResponder(this::checkSearchStringUpdate);
 		}
 
 		this.searchBox.setX(left + 25);
@@ -127,13 +137,13 @@ public class SkyblockRecipeBookComponent extends RecipeBookComponent<NoopRecipeB
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor graphics) {
+	protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
 		int mouseX = graphics.mouseX();
 		int mouseY = graphics.mouseY();
 		float delta = graphics.partialTicks();
 		if (this.isVisible()) {
-			int left = accessor().invokeGetXOrigin();
-			int top = accessor().invokeGetYOrigin();
+			int left = this.getX();
+			int top = this.getY();
 			graphics.blit(GuiPipeline.TEXTURED, RECIPE_BOOK_LOCATION, left, top, 1.0f, 1.0f, IMAGE_WIDTH, IMAGE_HEIGHT, 256, 256);
 
 			for (Pair<RecipeTab, SkyblockRecipeTabButton> tabButton : this.tabButtons) {
@@ -144,7 +154,6 @@ public class SkyblockRecipeBookComponent extends RecipeBookComponent<NoopRecipeB
 		}
 	}
 
-	@Override
 	public void extractTooltip(GuiGraphicsExtractor graphics, int x, int y, @Nullable Slot slot) {
 		if (this.isVisible()) {
 			this.currentTab.left().extractTooltip(graphics, x, y);
@@ -181,8 +190,8 @@ public class SkyblockRecipeBookComponent extends RecipeBookComponent<NoopRecipeB
 		if (client.isWindowActive() && currentTab != null) {
 			var mouse = client.mouseHandler;
 			var window = client.getWindow();
-			var mouseX = (mouse.xpos() * ((double) window.getGuiScaledWidth() / (double) window.getScreenWidth()));
-			var mouseY = (mouse.ypos() * ((double) window.getGuiScaledHeight() / (double) window.getScreenHeight()));
+			var mouseX = mouse.getScaledXPos(window);
+			var mouseY = mouse.getScaledYPos(window);
 			if (this.currentTab.left().keyPressed(mouseX, mouseY, input)) {
 				return true;
 			}
@@ -201,7 +210,7 @@ public class SkyblockRecipeBookComponent extends RecipeBookComponent<NoopRecipeB
 			boolean bl = mouseX < (double) x || mouseY < (double) y || mouseX >= (double) (x + backgroundWidth) || mouseY >= (double) (y + backgroundHeight);
 			boolean bl2 = (double) (x - 147) < mouseX && mouseX < (double) x && (double) y < mouseY && mouseY < (double) (y + backgroundHeight);
 
-			return bl && !bl2 && !this.currentTab.right().isHoveredOrFocused();
+			return bl && !bl2 && !(this.currentTab.right().isHovered() || this.currentTab.right().isFocused());
 		}
 	}
 
@@ -210,8 +219,8 @@ public class SkyblockRecipeBookComponent extends RecipeBookComponent<NoopRecipeB
 	 */
 	@Override
 	protected void updateTabs(boolean filteringCraftable) {
-		int i = accessor().invokeGetXOrigin() - 30;
-		int j = accessor().invokeGetYOrigin() + 3;
+		int i = this.getX() - 30;
+		int j = this.getY() + 3;
 		int l = 0;
 
 		for (Pair<RecipeTab, SkyblockRecipeTabButton> tabButton : this.tabButtons) {
@@ -228,19 +237,14 @@ public class SkyblockRecipeBookComponent extends RecipeBookComponent<NoopRecipeB
 	}
 
 	@Override
-	protected void checkSearchStringUpdate() {
-		assert this.searchBox != null;
-		lastSearch = this.searchBox.getValue();
-		String query = this.searchBox.getValue().toLowerCase(Locale.ENGLISH);
+	protected void checkSearchStringUpdate(String search) {
+		lastSearch = search;
+		String query = search.toLowerCase(Locale.ENGLISH);
 		FunUtils.recipeBookEasterEgg(query);
 
 		this.pirateSpeechForThePeople(query);
 		//Note: The rest of the query checks are implemented by the results class
 		this.currentTab.left().updateSearchResults(query, this.filterOption.getCurrent());
-	}
-
-	private RecipeBookComponentAccessor accessor() {
-		return (RecipeBookComponentAccessor) this;
 	}
 
 	@Override
@@ -292,5 +296,5 @@ public class SkyblockRecipeBookComponent extends RecipeBookComponent<NoopRecipeB
 	 * No-op. Prevents a crash.
 	 */
 	@Override
-	public void updateNarration(NarrationElementOutput builder) {}
+	public void updateWidgetNarration(NarrationElementOutput builder) {}
 }

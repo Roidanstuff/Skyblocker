@@ -41,12 +41,12 @@ import net.minecraft.world.level.storage.TagValueOutput;
 import de.hysky.skyblocker.SkyblockerMod;
 import de.hysky.skyblocker.annotations.Init;
 import de.hysky.skyblocker.config.SkyblockerConfigManager;
-import de.hysky.skyblocker.mixins.accessors.AbstractContainerScreenAccessor;
 import de.hysky.skyblocker.mixins.accessors.HudAccessor;
 import de.hysky.skyblocker.skyblock.events.EventNotifications;
 import de.hysky.skyblocker.utils.Constants;
 import de.hysky.skyblocker.utils.ItemUtils;
 import de.hysky.skyblocker.utils.RegistryUtils;
+import de.hysky.skyblocker.utils.ScreenUtils;
 import de.hysky.skyblocker.utils.networth.NetworthCalculator;
 
 import static net.fabricmc.fabric.api.client.command.v2.ClientCommands.literal;
@@ -119,7 +119,7 @@ public class Debug {
 		ScreenEvents.BEFORE_INIT.register((client, screen, _, _) -> {
 			if (!(screen instanceof AbstractContainerScreen<?> handledScreen)) return;
 			ScreenKeyboardEvents.afterKeyPress(screen).register((_, keyInput) -> {
-				Slot focusedSlot = ((AbstractContainerScreenAccessor) handledScreen).getFocusedSlot();
+				Slot focusedSlot = ScreenUtils.getHoveredSlot(handledScreen);
 				if (dumpHoveredItemKey.matches(keyInput) && client.player != null && focusedSlot != null && focusedSlot.hasItem()) {
 					if (!keyInput.hasShiftDown()) {
 						client.player.sendSystemMessage(Constants.PREFIX.get().append("Hovered Item: ").append(SkyblockerConfigManager.get().debug.dumpFormat.format(focusedSlot.getItem())));

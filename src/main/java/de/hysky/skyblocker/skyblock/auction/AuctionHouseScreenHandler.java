@@ -31,7 +31,7 @@ public class AuctionHouseScreenHandler extends ChestMenu {
 				slotAccessor.setX(8 + miniInventorySlot % 8 * 18);
 				slotAccessor.setY(18 + miniInventorySlot / 8 * 18);
 			} else {
-				slots.set(i, new Slot(slot.container, slot.getContainerSlot(), slot.x, slot.y) {
+				slots.set(i, new Slot(slot.container, slot.getContainerSlot(), slot.x, slot.y, slot.getSection()) {
 					@Override
 					public boolean isActive() {
 						return false;
