@@ -36,11 +36,11 @@ public class SkyblockCraftingTableScreenHandler extends ChestMenu {
 			Slot originalSlot = slots.get(i);
 			if (Arrays.binarySearch(activeSlots, i) >= 0) {
 				int[] coords = getCoords(i);
-				Slot slot = new Slot(originalSlot.container, originalSlot.getContainerSlot(), coords[0], coords[1]);
+				Slot slot = new Slot(originalSlot.container, originalSlot.getContainerSlot(), coords[0], coords[1], originalSlot.getSection());
 				slot.index = i;
 				slots.set(i, slot);
 			} else {
-				DisabledSlot slot = new DisabledSlot(originalSlot.container, originalSlot.getContainerSlot(), -20, -20);
+				DisabledSlot slot = new DisabledSlot(originalSlot.container, originalSlot.getContainerSlot(), -20, -20, originalSlot.getSection());
 				slot.index = i;
 				slots.set(i, slot);
 			}
@@ -48,7 +48,7 @@ public class SkyblockCraftingTableScreenHandler extends ChestMenu {
 		int yOffset = (rows - 4) * 18 + 19;
 		for (int i = rows * 9; i < slots.size(); i++) {
 			Slot originalSlot = slots.get(i);
-			Slot slot = new Slot(originalSlot.container, originalSlot.getContainerSlot(), originalSlot.x, originalSlot.y - yOffset);
+			Slot slot = new Slot(originalSlot.container, originalSlot.getContainerSlot(), originalSlot.x, originalSlot.y - yOffset, originalSlot.getSection());
 			slot.index = i;
 			slots.set(i, slot);
 		}
@@ -78,8 +78,8 @@ public class SkyblockCraftingTableScreenHandler extends ChestMenu {
 
 	public static class DisabledSlot extends Slot {
 
-		public DisabledSlot(Container inventory, int index, int x, int y) {
-			super(inventory, index, x, y);
+		public DisabledSlot(Container inventory, int index, int x, int y, Slot.Section section) {
+			super(inventory, index, x, y, section);
 		}
 
 		@Override

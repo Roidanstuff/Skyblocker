@@ -115,7 +115,7 @@ public class SkyblockRecipeResults implements RecipeAreaDisplay {
 		for (SkyblockRecipeResultButton resultButton : recipeView ? recipeSlotButtons : resultButtons) {
 			resultButton.extractRenderState(graphics);
 
-			if (resultButton.isVisible() && resultButton.isHoveredOrFocused()) this.hoveredResultButton = resultButton;
+			if (resultButton.isVisible() && (resultButton.isHovered() || resultButton.isFocused())) this.hoveredResultButton = resultButton;
 		}
 
 		//Render the page flip buttons

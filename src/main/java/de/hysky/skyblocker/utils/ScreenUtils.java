@@ -6,17 +6,27 @@ import org.jspecify.annotations.Nullable;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.PopupScreen;
 import net.minecraft.client.gui.components.StringWidget;
+import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.client.gui.navigation.ScreenAxis;
 import net.minecraft.client.gui.navigation.ScreenDirection;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.inventory.Slot;
 
+import de.hysky.skyblocker.mixins.accessors.AbstractContainerScreenAccessor;
 import de.hysky.skyblocker.mixins.accessors.PopupScreenAccessor;
 import de.hysky.skyblocker.utils.render.gui.AbstractPopupScreen;
 
 public final class ScreenUtils {
 	private ScreenUtils() {}
+
+	/// Returns the slot under the mouse in a container screen, or `null` if there is none.
+	public static @Nullable Slot getHoveredSlot(AbstractContainerScreen<?> screen) {
+		SlotWidget widget = ((AbstractContainerScreenAccessor) screen).invokeGetHoveredSlot();
+		return widget != null ? widget.slot() : null;
+	}
 
 	public static @Nullable Screen getUnderlyingScreen() {
 		return getUnderlyingScreen(Minecraft.getInstance().gui.screen());

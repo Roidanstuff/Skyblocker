@@ -88,7 +88,7 @@ public class AuctionViewScreen extends AbstractCustomHypixelGUI<AuctionHouseScre
 		verticalLayout.visitWidgets(this::addRenderableWidget);
 		updateLayout();
 
-		Button backButton = new Button.Builder(Component.literal("<"), _ -> this.clickSlot(BACK_BUTTON_SLOT))
+		Button backButton = Button.builder(Component.literal("<"), _ -> this.clickSlot(BACK_BUTTON_SLOT))
 				.pos(leftPos + imageWidth - 16, topPos + 4)
 				.size(12, 12)
 				.tooltip(Tooltip.create(Component.literal("or press ESC!")))
@@ -188,12 +188,11 @@ public class AuctionViewScreen extends AbstractCustomHypixelGUI<AuctionHouseScre
 			}
 		}
 
-		extractTooltip(graphics, mouseX, mouseY);
+		extractAuctionItemTooltip(graphics, mouseX, mouseY);
 	}
 
-	@Override
-	protected void extractTooltip(GuiGraphicsExtractor graphics, int x, int y) {
-		super.extractTooltip(graphics, x, y);
+	/// Tooltip for the enlarged auction item, which is drawn by this screen rather than by a slot.
+	private void extractAuctionItemTooltip(GuiGraphicsExtractor graphics, int x, int y) {
 		if (x > this.leftPos + 75 && x < this.leftPos + 75 + 26 && y > this.topPos + 13 && y < this.topPos + 13 + 26) {
 			ItemStack itemStack = menu.getSlot(13).getItem();
 			graphics.setTooltipForNextFrame(this.font, itemStack, x, y);

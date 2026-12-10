@@ -9,18 +9,15 @@ accessible	field	net/minecraft/client/gui/screens/recipebook/RecipeBookPage	PAGE
 accessible	field	net/minecraft/client/gui/screens/recipebook/RecipeBookPage	TURN_PAGE_SPRITE_WIDTH	I
 accessible	field	net/minecraft/client/gui/screens/recipebook/RecipeBookPage	TURN_PAGE_SPRITE_HEIGHT	I
 accessible	field	net/minecraft/client/gui/screens/recipebook/RecipeButton	SLOT_CRAFTABLE_SPRITE	Lnet/minecraft/resources/Identifier;
-accessible	field	net/minecraft/client/gui/screens/recipebook/RecipeBookTabButton	SPRITES	Lnet/minecraft/client/gui/components/WidgetSprites;
 accessible	field	net/minecraft/client/gui/screens/recipebook/RecipeBookComponent	SEARCH_HINT	Lnet/minecraft/network/chat/Component;
 accessible	field	net/minecraft/client/gui/screens/recipebook/RecipeBookComponent	searchBox	Lnet/minecraft/client/gui/components/EditBox;
 accessible	field	net/minecraft/client/gui/screens/recipebook/RecipeBookComponent	magnifierIconPlacement	Lnet/minecraft/client/gui/navigation/ScreenRectangle;
-accessible	field	net/minecraft/client/gui/screens/recipebook/RecipeBookComponent	width	I
-accessible	field	net/minecraft/client/gui/screens/recipebook/RecipeBookComponent	height	I
 accessible	field	net/minecraft/client/gui/screens/recipebook/RecipeBookComponent	xOffset	I
 accessible	field	net/minecraft/client/gui/screens/recipebook/RecipeBookComponent	widthTooNarrow	Z
 extendable	method	net/minecraft/client/gui/screens/recipebook/RecipeBookComponent	initVisuals	()V
 extendable	method	net/minecraft/client/gui/screens/recipebook/RecipeBookComponent	updateCollections	(ZZ)V
 extendable	method	net/minecraft/client/gui/screens/recipebook/RecipeBookComponent	updateTabs	(Z)V
-extendable	method	net/minecraft/client/gui/screens/recipebook/RecipeBookComponent	checkSearchStringUpdate	()V
+extendable	method	net/minecraft/client/gui/screens/recipebook/RecipeBookComponent	checkSearchStringUpdate	(Ljava/lang/String;)V
 extendable	method	net/minecraft/client/gui/screens/recipebook/RecipeBookComponent	pirateSpeechForThePeople	(Ljava/lang/String;)V
 
 # Block Shapes

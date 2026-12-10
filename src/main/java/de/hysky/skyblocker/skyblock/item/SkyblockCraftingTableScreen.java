@@ -1,12 +1,17 @@
 package de.hysky.skyblocker.skyblock.item;
 
 import java.time.Duration;
+import java.util.ArrayList;
+import java.util.List;
+
+import org.jspecify.annotations.Nullable;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.ImageButton;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.components.WidgetSprites;
+import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.recipebook.RecipeBookComponent;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -48,17 +53,17 @@ public class SkyblockCraftingTableScreen extends AbstractContainerScreen<Skybloc
 	protected void init() {
 		super.init();
 		this.narrow = this.width < 379;
-		this.recipeBook.init(this.width, this.height, this.minecraft, this.narrow);
-		this.leftPos = this.recipeBook.updateScreenPosition(this.width, this.imageWidth);
+		this.recipeBook.init(this.width, this.height, this.minecraft);
+		this.updateScreenPositions();
 		this.addRenderableWidget(new ImageButton(this.leftPos + 5, this.height / 2 - 49, 20, 18, RecipeBookComponent.RECIPE_BUTTON_SPRITES, button -> {
 			this.recipeBook.toggleVisibility();
-			this.leftPos = this.recipeBook.updateScreenPosition(this.width, this.imageWidth);
+			this.updateScreenPositions();
 			button.setPosition(this.leftPos + 5, this.height / 2 - 49);
 			if (moreCraftsButton != null) moreCraftsButton.setPosition(this.leftPos + 152, this.topPos + 63);
 		}));
 		if (!menu.mirrorverse) {
 			moreCraftsButton = new ImageButton(this.leftPos + 152, topPos + 63, 16, 16, MORE_CRAFTS_TEXTURES,
-					_ -> this.slotClicked(menu.slots.get(26), menu.slots.get(26).index, 0, ContainerInput.PICKUP));
+					_ -> this.slotClicked(null, menu.slots.get(26).index, 0, ContainerInput.PICKUP));
 			moreCraftsButton.setTooltipDelay(Duration.ofMillis(250L));
 			moreCraftsButton.setTooltip(Tooltip.create(Component.literal("More Crafts")));
 			this.addRenderableWidget(moreCraftsButton);
@@ -67,6 +72,18 @@ public class SkyblockCraftingTableScreen extends AbstractContainerScreen<Skybloc
 		this.addWidget(this.recipeBook);
 		this.setInitialFocus(this.recipeBook);
 		this.titleLabelX = 29;
+	}
+
+	/// Shifts the screen right while the recipe book is open, like vanilla's recipe book screens (26.4 moved this
+	/// out of the recipe book). The super call moves the slot widgets to the new position.
+	@Override
+	public void updateScreenPositions() {
+		if (this.recipeBook.isVisible() && !this.narrow) {
+			this.leftPos = 177 + (this.width - this.imageWidth - 200) / 2;
+		} else {
+			this.leftPos = (this.width - this.imageWidth) / 2;
+		}
+		super.updateScreenPositions();
 	}
 
 	@Override
@@ -88,18 +105,27 @@ public class SkyblockCraftingTableScreen extends AbstractContainerScreen<Skybloc
 		} else {
 			super.extractRenderState(graphics);
 			this.recipeBook.extractRenderState(graphics);
-			this.recipeBook.extractGhostRecipe(graphics, true);
+			this.recipeBook.extractGhostRecipe(graphics, this.leftPos, this.topPos, true);
 		}
-		this.extractTooltip(graphics, mouseX, mouseY);
 		this.recipeBook.extractTooltip(graphics, mouseX, mouseY, null);
 	}
 
 	@Override
-	protected void extractSlot(GuiGraphicsExtractor graphics, Slot slot, int mouseX, int mouseY) {
-		ItemStack stack = slot.getItem();
-		if (slot.index == 23 && stack.is(Items.BARRIER)) return;
-		if (stack.is(Items.STAINED_GLASS_PANE.gray()) && stack.getSkyblockId().isEmpty()) return;
-		super.extractSlot(graphics, slot, mouseX, mouseY);
+	protected void updateSlotWidgets() {
+		List<SlotWidget> widgets = new ArrayList<>();
+		for (Slot slot : menu.slots) {
+			widgets.add(new SlotWidget(slot, minecraft, imageWidth, leftPos, topPos, SlotWidget.defaultTooltip(minecraft)) {
+				@Override
+				protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
+					// Hide Hypixel's filler items so the vanilla-style crafting grid shows through
+					ItemStack stack = slot.getItem();
+					if (slot.index == 23 && stack.is(Items.BARRIER)) return;
+					if (stack.is(Items.STAINED_GLASS_PANE.gray()) && stack.getSkyblockId().isEmpty()) return;
+					super.extractWidgetRenderState(graphics);
+				}
+			});
+		}
+		setSlotWidgets(widgets);
 	}
 
 	@Override
@@ -130,14 +156,16 @@ public class SkyblockCraftingTableScreen extends AbstractContainerScreen<Skybloc
 	}
 
 	@Override
-	protected boolean hasClickedOutside(double mouseX, double mouseY, int left, int top) {
+	protected boolean hasClickedOutside(double mouseX, double mouseY) {
+		int left = this.leftPos;
+		int top = this.topPos;
 		boolean bl = mouseX < (double) left || mouseY < (double) top || mouseX >= (double) (left + this.imageWidth) || mouseY >= (double) (top + this.imageHeight);
 		return this.recipeBook.hasClickedOutside(mouseX, mouseY, this.leftPos, this.topPos, this.imageWidth, this.imageHeight) && bl;
 	}
 
 	@Override
-	protected void slotClicked(Slot slot, int slotId, int button, ContainerInput actionType) {
-		super.slotClicked(slot, slotId, button, actionType);
-		this.recipeBook.slotClicked(slot);
+	protected void slotClicked(@Nullable SlotWidget slotWidget, int slotId, int button, ContainerInput actionType) {
+		super.slotClicked(slotWidget, slotId, button, actionType);
+		this.recipeBook.slotClicked(slotWidget);
 	}
 }

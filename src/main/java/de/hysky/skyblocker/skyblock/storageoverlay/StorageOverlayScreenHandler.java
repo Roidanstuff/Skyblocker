@@ -21,7 +21,7 @@ public class StorageOverlayScreenHandler extends ChestMenu {
 		if (!isBackpack) {
 			for (int i = 0; i < rows * 9; i++) {
 				Slot slot = slots.get(i);
-				slots.set(i, new InactiveSlot(slot.container, slot.getContainerSlot(), slot.x, slot.y));
+				slots.set(i, new InactiveSlot(slot.container, slot.getContainerSlot(), slot.x, slot.y, slot.getSection()));
 			}
 		}
 		// if backpack / echest
@@ -29,7 +29,7 @@ public class StorageOverlayScreenHandler extends ChestMenu {
 			//disable top row (unneeded navigation)
 			for (int i = 0; i < 9; i++) {
 				Slot slot = slots.get(i);
-				slots.set(i, new InactiveSlot(slot.container, slot.getContainerSlot(), slot.x, slot.y));
+				slots.set(i, new InactiveSlot(slot.container, slot.getContainerSlot(), slot.x, slot.y, slot.getSection()));
 			}
 			//disable slots when not in menu and set to of screen until moved
 			updateBackpackSlots(height);
@@ -42,7 +42,7 @@ public class StorageOverlayScreenHandler extends ChestMenu {
 		// Shift inventory slots to line up with storage overlay
 		for (int i = rows * 9; i < slots.size(); i++) {
 			Slot originalSlot = slots.get(i);
-			Slot slot = new Slot(originalSlot.container, originalSlot.getContainerSlot(), originalSlot.x, originalSlot.y + shift);
+			Slot slot = new Slot(originalSlot.container, originalSlot.getContainerSlot(), originalSlot.x, originalSlot.y + shift, originalSlot.getSection());
 			slot.index = i;
 			slots.set(i, slot);
 
@@ -53,7 +53,7 @@ public class StorageOverlayScreenHandler extends ChestMenu {
 
 		for (int i = 9; i < rows * 9; ++i) {
 			Slot originalSlot = slots.get(i);
-			Slot slot = new Slot(originalSlot.container, originalSlot.getContainerSlot(), 0, -20) {
+			Slot slot = new Slot(originalSlot.container, originalSlot.getContainerSlot(), 0, -20, originalSlot.getSection()) {
 				@Override
 				public boolean isActive() {
 					return this.y > 8 && this.y < height - 94;
@@ -94,8 +94,8 @@ public class StorageOverlayScreenHandler extends ChestMenu {
 
 	private static class InactiveSlot extends Slot {
 
-		InactiveSlot(Container container, int slot, int x, int y) {
-			super(container, slot, x, y);
+		InactiveSlot(Container container, int slot, int x, int y, Slot.Section section) {
+			super(container, slot, x, y, section);
 		}
 
 		@Override

@@ -4,12 +4,14 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.ImageButton;
 import net.minecraft.client.gui.components.WidgetSprites;
-import net.minecraft.client.gui.screens.recipebook.RecipeBookTabButton;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 
 public class SideTabButtonWidget extends ImageButton {
+	/// The recipe book's side tab sprites (26.4 removed `RecipeBookTabButton`, which used to hold them).
+	public static final WidgetSprites TAB_SPRITES = new WidgetSprites(Identifier.withDefaultNamespace("recipe_book/tab"), Identifier.withDefaultNamespace("recipe_book/tab_selected"));
+
 	protected ItemStack icon;
 	protected boolean selected = false;
 
@@ -23,7 +25,7 @@ public class SideTabButtonWidget extends ImageButton {
 	}
 
 	public SideTabButtonWidget(int x, int y, boolean toggled, ItemStack icon) {
-		this(x, y, toggled, RecipeBookTabButton.SPRITES, icon);
+		this(x, y, toggled, TAB_SPRITES, icon);
 	}
 
 	@Override
