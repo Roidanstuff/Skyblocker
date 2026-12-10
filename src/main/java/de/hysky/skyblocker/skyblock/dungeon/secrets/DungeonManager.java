@@ -498,7 +498,7 @@ public class DungeonManager {
 		return argument("pos", ClientBlockPosArgumentType.blockPos())
 				.then(argument("secretIndex", IntegerArgumentType.integer())
 						.then(argument("category", SecretWaypoint.Category.CategoryArgumentType.category())
-								.then(argument("name", ComponentArgument.textComponent(registryAccess)).executes(context -> {
+								.then(argument("name", ComponentArgument.textComponent()).executes(context -> {
 									BlockPos pos = context.getArgument("pos", ClientPosArgument.class).toAbsoluteBlockPos(context.getSource());
 									return relative ? addCustomWaypointRelative(context, pos) : addCustomWaypoint(context, pos);
 								}))

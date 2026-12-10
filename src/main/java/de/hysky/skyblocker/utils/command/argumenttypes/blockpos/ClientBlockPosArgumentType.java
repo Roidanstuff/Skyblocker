@@ -65,7 +65,7 @@ public class ClientBlockPosArgumentType implements ArgumentType<ClientPosArgumen
 		if (!(context.getSource() instanceof SuggestionContext commandSource)) return Suggestions.empty();
 
 		String string = builder.getRemaining();
-		Collection<SuggestionContext.TextCoordinates> collection = !string.isEmpty() && string.charAt(0) == '^' ? Collections.singleton(SuggestionContext.TextCoordinates.DEFAULT_LOCAL) : commandSource.getRelevantCoordinates();
+		Collection<SuggestionContext.TextCoordinates> collection = !string.isEmpty() && string.charAt(0) == '^' ? Collections.singleton(SuggestionContext.TextCoordinates.DEFAULT_LOCAL) : commandSource.relevantCoordinates();
 
 		return SuggestionContext.suggestCoordinates(string, collection, builder, Commands.createValidator(this::parse));
 	}

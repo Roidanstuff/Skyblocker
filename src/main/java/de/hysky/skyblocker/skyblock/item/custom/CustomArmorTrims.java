@@ -87,7 +87,7 @@ public class CustomArmorTrims {
 	}
 
 	private static <T> SuggestionProvider<FabricClientCommandSource> getIdSuggestionProvider(ResourceKey<? extends Registry<T>> registryKey) {
-		return (context, builder) -> context.getSource().suggestRegistryElements(registryKey, SuggestionContext.ElementSuggestionType.ELEMENTS, builder, context, _ -> true);
+		return (context, builder) -> context.getSource().suggestRegistryElements(context, registryKey, SuggestionContext.ElementSuggestionType.ELEMENTS, builder, _ -> true);
 	}
 
 	@SuppressWarnings("SameReturnValue")

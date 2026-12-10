@@ -55,7 +55,7 @@ import de.hysky.skyblocker.utils.ws.message.CrystalsWaypointSubscribeMessage;
 import static com.mojang.brigadier.arguments.StringArgumentType.getString;
 import static net.fabricmc.fabric.api.client.command.v2.ClientCommands.argument;
 import static net.fabricmc.fabric.api.client.command.v2.ClientCommands.literal;
-import static net.minecraft.commands.SuggestionContext.suggest;
+import static net.minecraft.commands.suggestions.SuggestionContext.suggest;
 
 /**
  * Manager for Crystal Hollows waypoints that handles {@link #update() location detection},
