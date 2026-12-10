@@ -7,7 +7,7 @@ import java.util.regex.Pattern;
 import org.jspecify.annotations.Nullable;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.font.TextFieldHelper;
+import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
@@ -56,17 +56,16 @@ public final class BazaarMax {
 		}
 	}
 
-	public void expandMax(TextFieldHelper signField, String currentLine) {
+	/**
+	 * Replaces a typed {@code max }, {@code m } or {@code x } with the last seen maximum amount.
+	 * The whole line is replaced, so this is only called when the line holds nothing else.
+	 */
+	public void expandMax(EditBox box, String currentLine) {
 		if (lastSeenMax < 0) return;
 		switch (currentLine) {
-			case "max " -> signField.removeCharsFromCursor(-4);
-			case "m ", "x " -> signField.removeCharsFromCursor(-2);
-			default -> {
-				return;
-			}
+			case "max ", "m ", "x " -> box.setValue(Integer.toString(lastSeenMax));
+			default -> {}
 		}
-
-		signField.insertText(Integer.toString(lastSeenMax));
 	}
 
 	public boolean isEnabled() {

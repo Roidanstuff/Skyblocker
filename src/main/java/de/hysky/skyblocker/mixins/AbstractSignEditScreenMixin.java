@@ -1,6 +1,5 @@
 package de.hysky.skyblocker.mixins;
 
-import com.llamalad7.mixinextras.sugar.Local;
 import org.jspecify.annotations.Nullable;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -14,10 +13,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.font.TextFieldHelper;
+import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractSignEditScreen;
-import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.network.chat.Component;
 
@@ -34,12 +32,6 @@ public abstract class AbstractSignEditScreenMixin extends Screen {
 	@Shadow
 	@Final
 	private String[] messages;
-
-	@Shadow
-	private int line;
-
-	@Shadow
-	private TextFieldHelper signField;
 
 	@Shadow
 	public abstract void onClose();
@@ -59,17 +51,18 @@ public abstract class AbstractSignEditScreenMixin extends Screen {
 		}
 	}
 
-	@Inject(method = "charTyped", at = @At("TAIL"))
-	private void skyblocker$charTyped(CharacterEvent event, CallbackInfoReturnable<Boolean> cir) {
-		if (event.codepoint() == ' ' && Utils.isOnSkyblock()
-				&& SkyblockerConfigManager.get().helpers.bazaar.enableBazaarMax
-				&& isInputSign() && messages[3].equals("to order")) {
-			BazaarMax.INSTANCE.expandMax(signField, messages[line]);
+	// Each sign line is an EditBox whose responder calls setMessage, so this runs after every edit.
+	// TAIL so that messages already holds the new text when the box is rewritten.
+	@Inject(method = "setMessage", at = @At("TAIL"))
+	private void skyblocker$expandBazaarMax(int line, String newMessage, CallbackInfo ci) {
+		if (Utils.isOnSkyblock() && SkyblockerConfigManager.get().helpers.bazaar.enableBazaarMax
+				&& isInputSign() && messages[3].equals("to order") && getFocused() instanceof EditBox box) {
+			BazaarMax.INSTANCE.expandMax(box, newMessage);
 		}
 	}
 
-	@Inject(method = "extractRenderState", at = @At("HEAD"))
-	private void skyblocker$extractRenderStateSign(CallbackInfo ci, @Local(name = "graphics") GuiGraphicsExtractor graphics) {
+	@Inject(method = "extractBackground", at = @At("TAIL"))
+	private void skyblocker$extractRenderStateSign(GuiGraphicsExtractor graphics, CallbackInfo ci) {
 		if (Utils.isOnSkyblock()) {
 			var config = SkyblockerConfigManager.get();
 			if (isSpeedInputSign() && config.general.speedPresets.enableSpeedPresets) {
