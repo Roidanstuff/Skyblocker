@@ -48,6 +48,7 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.toasts.SystemToast;
 import net.minecraft.commands.CommandBuildContext;
+import net.minecraft.commands.arguments.SerializableArgument;
 import net.minecraft.commands.arguments.StringRepresentableArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.StringRepresentable;
@@ -317,12 +318,20 @@ public class Waypoints {
 		}
 
 		static class ArgumentType extends StringRepresentableArgument<OrderedAction> {
+			static final ArgumentType INSTANCE = new ArgumentType();
+			static final SerializableArgument.Type<ArgumentType> TYPE = SerializableArgument.singletonType(INSTANCE);
+
 			protected ArgumentType() {
 				super(CODEC, OrderedAction::values);
 			}
 
-			static ArgumentType orderedAction() {
-				return new ArgumentType();
+			@Override
+			public SerializableArgument.Type<ArgumentType> type() {
+				return TYPE;
+			}
+
+			static com.mojang.brigadier.arguments.ArgumentType<OrderedAction> orderedAction() {
+				return INSTANCE.toBrigadier();
 			}
 
 			static <S> OrderedAction getOrderedAction(CommandContext<S> context, String name) {

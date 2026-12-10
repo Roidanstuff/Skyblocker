@@ -2,10 +2,12 @@ package de.hysky.skyblocker.skyblock.dwarven;
 
 import java.util.Locale;
 
+import com.mojang.brigadier.arguments.ArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.serialization.Codec;
 
 import net.minecraft.ChatFormatting;
+import net.minecraft.commands.arguments.SerializableArgument;
 import net.minecraft.commands.arguments.StringRepresentableArgument;
 import net.minecraft.util.StringRepresentable;
 
@@ -56,12 +58,20 @@ public enum CorpseType implements StringRepresentable {
 	}
 
 	public static class CorpseTypeArgumentType extends StringRepresentableArgument<CorpseType> {
+		static final CorpseTypeArgumentType INSTANCE = new CorpseTypeArgumentType();
+		static final SerializableArgument.Type<CorpseTypeArgumentType> TYPE = SerializableArgument.singletonType(INSTANCE);
+
 		protected CorpseTypeArgumentType() {
 			super(CODEC, CorpseType::values);
 		}
 
-		static CorpseTypeArgumentType corpseType() {
-			return new CorpseTypeArgumentType();
+		@Override
+		public SerializableArgument.Type<CorpseTypeArgumentType> type() {
+			return TYPE;
+		}
+
+		static ArgumentType<CorpseType> corpseType() {
+			return INSTANCE.toBrigadier();
 		}
 
 		static <S> CorpseType getCorpseType(CommandContext<S> context, String name) {
