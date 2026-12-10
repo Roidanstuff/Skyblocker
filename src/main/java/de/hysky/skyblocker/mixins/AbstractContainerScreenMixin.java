@@ -3,13 +3,9 @@ package de.hysky.skyblocker.mixins;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
-import java.util.regex.Matcher;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
-import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
-import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.datafixers.util.Either;
 import org.jspecify.annotations.Nullable;
@@ -19,8 +15,6 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.ModifyArg;
-import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
@@ -29,6 +23,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
+import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.input.KeyEvent;
@@ -39,7 +34,6 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.Slot;
-import net.minecraft.world.inventory.tooltip.TooltipComponent;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
@@ -54,18 +48,14 @@ import de.hysky.skyblocker.skyblock.experiment.UltrasequencerSolver;
 import de.hysky.skyblocker.skyblock.garden.visitor.VisitorHelper;
 import de.hysky.skyblocker.skyblock.item.ItemPrice;
 import de.hysky.skyblocker.skyblock.item.ItemProtection;
-import de.hysky.skyblocker.skyblock.item.background.ItemBackgroundManager;
-import de.hysky.skyblocker.skyblock.item.slottext.SlotTextManager;
-import de.hysky.skyblocker.skyblock.item.tooltip.BackpackPreview;
-import de.hysky.skyblocker.skyblock.item.tooltip.CompactorDeletorPreview;
 import de.hysky.skyblocker.skyblock.item.wikilookup.WikiLookupManager;
 import de.hysky.skyblocker.skyblock.museum.MuseumItemCache;
 import de.hysky.skyblocker.utils.ContainerUtils;
 import de.hysky.skyblocker.utils.Utils;
 import de.hysky.skyblocker.utils.container.ContainerSolver;
 import de.hysky.skyblocker.utils.container.ContainerSolverManager;
+import de.hysky.skyblocker.utils.container.DeferredSlotTooltip;
 import de.hysky.skyblocker.utils.container.StackDisplayModifier;
-import de.hysky.skyblocker.utils.render.GuiHelper;
 
 @Mixin(AbstractContainerScreen.class)
 public abstract class AbstractContainerScreenMixin<T extends AbstractContainerMenu> extends Screen {
@@ -104,7 +94,7 @@ public abstract class AbstractContainerScreenMixin<T extends AbstractContainerMe
 	);
 
 	@Shadow
-	protected @Nullable Slot hoveredSlot;
+	protected abstract @Nullable SlotWidget getHoveredSlot();
 
 	@Shadow
 	@Final
@@ -119,7 +109,8 @@ public abstract class AbstractContainerScreenMixin<T extends AbstractContainerMe
 
 	@Inject(at = @At("HEAD"), method = "keyPressed")
 	public void skyblocker$keyPressed(KeyEvent input, CallbackInfoReturnable<Boolean> cir) {
-		Slot hoveredSlot = this.hoveredSlot; // To prevent some weird null analysis issues.
+		SlotWidget hoveredSlotWidget = this.getHoveredSlot();
+		Slot hoveredSlot = hoveredSlotWidget != null ? hoveredSlotWidget.slot() : null;
 		if (this.minecraft.player != null && hoveredSlot != null && !input.isEscape() && !this.minecraft.options.keyInventory.matches(input) && Utils.isOnSkyblock()) {
 			SkyblockerConfig config = SkyblockerConfigManager.get();
 
@@ -158,79 +149,21 @@ public abstract class AbstractContainerScreenMixin<T extends AbstractContainerMe
 		return superClicked;
 	}
 
-	@Inject(method = "extractTooltip", at = @At("HEAD"))
-	private void skyblocker$beforeTooltipExtracted(CallbackInfo ci, @Local(name = "graphics") GuiGraphicsExtractor graphics) {
+	@Inject(method = "extractRenderState", at = @At("HEAD"))
+	private void skyblocker$clearDeferredSlotTooltip(CallbackInfo ci) {
+		DeferredSlotTooltip.clear();
+	}
+
+	/// Container solver highlights, drawn over the slots (this used to run at the start of `extractTooltip`, which 26.4 removed).
+	@Inject(method = "extractContents", at = @At("TAIL"))
+	private void skyblocker$extractSolverOverlay(GuiGraphicsExtractor graphics, CallbackInfo ci) {
 		ContainerSolverManager.onExtract(graphics, (AbstractContainerScreen<?>) (Object) this, this.menu.slots);
 	}
 
-	@SuppressWarnings("DataFlowIssue")
-	// makes intellij be quiet about this.focusedSlot maybe being null. It's already null checked in mixined method.
-	@WrapOperation(method = "extractTooltip", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;setTooltipForNextFrame(Lnet/minecraft/client/gui/Font;Ljava/util/List;Ljava/util/Optional;IILnet/minecraft/resources/Identifier;Z)V"))
-	private void skyblocker$extractMouseOverTooltip(
-			GuiGraphicsExtractor graphics,
-			Font textRenderer,
-			List<Component> text,
-			Optional<TooltipComponent> data,
-			int x,
-			int y,
-			Identifier texture,
-			boolean extraSpaceAfterFirstLine,
-			Operation<Void> original,
-			@Local(name = "item") ItemStack stack
-	) {
-		// Hide tooltips from items that have been visually replaced by a container solver with air (since the Slot#hasStack still passes)
-		if (ContainerSolverManager.getCurrentSolver() instanceof StackDisplayModifier && stack.isEmpty()) {
-			return;
-		}
-
-		if (!Utils.isOnSkyblock() || text.isEmpty()) {
-			original.call(graphics, textRenderer, text, data, x, y, texture, extraSpaceAfterFirstLine);
-			return;
-		}
-
-		var name = text.getFirst().getString();
-
-		// Hide Empty Tooltips
-		if (SkyblockerConfigManager.get().uiAndVisuals.hideEmptyTooltips && name.isBlank()) {
-			return;
-		}
-
-		// Backpack Preview
-		boolean shiftDown = SkyblockerConfigManager.get().uiAndVisuals.backpackPreviewWithoutShift ^ GuiHelper.hasShiftDown();
-		if (shiftDown && getTitle().getString().equals("Storage") && hoveredSlot.container != minecraft.player.getInventory() && BackpackPreview.extractPreview(graphics, this, hoveredSlot.getContainerSlot(), x, y)) {
-			return;
-		}
-
-		// Compactor Preview
-		if (SkyblockerConfigManager.get().uiAndVisuals.compactorDeletorPreview) {
-			Matcher matcher = CompactorDeletorPreview.NAME.matcher(stack.getSkyblockId());
-			if (matcher.matches() && CompactorDeletorPreview.extractPreview(graphics, stack, getTooltipFromContainerItem(stack), matcher.group("type"), matcher.group("size"), x, y)) {
-				return;
-			}
-		}
-
-		original.call(graphics, textRenderer, text, data, x, y, texture, extraSpaceAfterFirstLine);
-	}
-
-	@ModifyVariable(method = "extractTooltip", at = @At(value = "STORE"), name = "item")
-	private ItemStack skyblocker$modifyTooltipDisplayStack(ItemStack stack) {
-		// hoveredSlot can not be null here.
-		return skyblocker$modifyDisplayStack(hoveredSlot, stack, ContainerSolverManager.getCurrentSolver());
-	}
-
-	@ModifyArg(method = "extractSlot", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;fakeItem(Lnet/minecraft/world/item/ItemStack;III)V"))
-	private ItemStack skyblocker$modifyDisplayStackFake(ItemStack stack, @Local(name = "slot") Slot slot) {
-		return skyblocker$modifyDisplayStack(slot, stack, ContainerSolverManager.getCurrentSolver());
-	}
-
-	@ModifyArg(method = "extractSlot", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;item(Lnet/minecraft/world/item/ItemStack;III)V"))
-	private ItemStack skyblocker$modifyDisplayStackReal(ItemStack stack, @Local(name = "slot") Slot slot) {
-		return skyblocker$modifyDisplayStack(slot, stack, ContainerSolverManager.getCurrentSolver());
-	}
-
-	@ModifyArg(method = "extractSlot", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;itemDecorations(Lnet/minecraft/client/gui/Font;Lnet/minecraft/world/item/ItemStack;IILjava/lang/String;)V"))
-	private ItemStack skyblocker$modifyDisplayStackDecorations(ItemStack stack, @Local(name = "slot") Slot slot) {
-		return skyblocker$modifyDisplayStack(slot, stack, ContainerSolverManager.getCurrentSolver());
+	/// Slot tooltips that Skyblocker replaces are drawn last, see [DeferredSlotTooltip].
+	@Inject(method = "extractRenderState", at = @At("TAIL"))
+	private void skyblocker$extractDeferredSlotTooltip(CallbackInfo ci) {
+		DeferredSlotTooltip.flush();
 	}
 
 	@Unique
@@ -247,9 +180,11 @@ public abstract class AbstractContainerScreenMixin<T extends AbstractContainerMe
 	 *
 	 * @implNote This runs before {@link AbstractContainerMenu#clicked(int, int, ContainerInput, net.minecraft.world.entity.player.Player)}
 	 */
-	@Inject(method = "slotClicked(Lnet/minecraft/world/inventory/Slot;IILnet/minecraft/world/inventory/ContainerInput;)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/multiplayer/MultiPlayerGameMode;handleContainerInput(IIILnet/minecraft/world/inventory/ContainerInput;Lnet/minecraft/world/entity/player/Player;)V"), cancellable = true)
-	private void skyblocker$onSlotClick(@Nullable Slot slot, int slotId, int button, ContainerInput containerInput, CallbackInfo ci) {
+	@Inject(method = "slotClicked(Lnet/minecraft/client/gui/components/inventory/SlotWidget;IILnet/minecraft/world/inventory/ContainerInput;)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/multiplayer/MultiPlayerGameMode;handleContainerInput(IIILnet/minecraft/world/inventory/ContainerInput;Lnet/minecraft/world/entity/player/Player;)V"), cancellable = true)
+	private void skyblocker$onSlotClick(@Nullable SlotWidget slotWidget, int slotId, int button, ContainerInput containerInput, CallbackInfo ci) {
 		if (!Utils.isOnSkyblock()) return;
+		// Clicks made without a widget (e.g. Skyblocker's own buttons) still name the slot by id
+		Slot slot = slotWidget != null ? slotWidget.slot() : slotId >= 0 && slotId < this.menu.slots.size() ? this.menu.getSlot(slotId) : null;
 
 		// Item Protection
 		// When you try and drop the item by picking it up then clicking outside the screen
@@ -342,30 +277,6 @@ public abstract class AbstractContainerScreenMixin<T extends AbstractContainerMe
 
 		BazaarMax.INSTANCE.checkMaxValue(slot);
 
-	}
-
-	@Inject(method = "extractSlot", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;item(Lnet/minecraft/world/item/ItemStack;III)V"))
-	private void skyblocker$drawOnItem(CallbackInfo ci, @Local(name = "graphics") GuiGraphicsExtractor graphics, @Local(name = "slot") Slot slot) {
-		if (Utils.isOnSkyblock()) {
-			ItemBackgroundManager.drawBackgrounds(slot.getItem(), graphics, slot.x, slot.y);
-		}
-
-		// Item Protection
-		if (ItemProtection.isItemProtected(slot.getItem())) {
-			ItemProtection.drawSlotIcon(graphics, slot.x, slot.y);
-		}
-
-		// Search - darken non-matching slots
-		if (InventorySearch.isSearching() && !InventorySearch.slotMatches(slot)) {
-			graphics.fill(slot.x, slot.y, slot.x + 16, slot.y + 16, 0xB0_000000);
-		}
-	}
-
-	@Inject(method = "extractSlot", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;itemDecorations(Lnet/minecraft/client/gui/Font;Lnet/minecraft/world/item/ItemStack;IILjava/lang/String;)V"))
-	private void skyblocker$drawSlotText(CallbackInfo ci, @Local(name = "graphics") GuiGraphicsExtractor graphics, @Local(name = "slot") Slot slot) {
-		if (Utils.isOnSkyblock()) {
-			SlotTextManager.extractSlotText(graphics, font, slot);
-		}
 	}
 
 	@WrapWithCondition(method = "extractLabels", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;text(Lnet/minecraft/client/gui/Font;Lnet/minecraft/network/chat/Component;IIIZ)V", ordinal = 0))
