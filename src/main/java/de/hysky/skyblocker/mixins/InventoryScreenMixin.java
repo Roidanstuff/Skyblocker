@@ -16,7 +16,7 @@ import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.gui.screens.inventory.AbstractRecipeBookScreen;
 import net.minecraft.client.gui.screens.inventory.EffectsInInventory;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.gui.screens.recipebook.RecipeBookComponent;
@@ -33,12 +33,12 @@ import de.hysky.skyblocker.skyblock.itemlist.recipebook.SkyblockRecipeBookCompon
 import de.hysky.skyblocker.utils.Utils;
 
 @Mixin(InventoryScreen.class)
-public abstract class InventoryScreenMixin extends AbstractContainerScreen<InventoryMenu> implements RecipeBookHolder {
+public abstract class InventoryScreenMixin extends AbstractRecipeBookScreen<InventoryMenu> implements RecipeBookHolder {
 	@Unique
 	private final List<Runnable> recipeBookToggleCallbacks = new ArrayList<>();
 
-	public InventoryScreenMixin(InventoryMenu handler, Inventory inventory, Component title) {
-		super(handler, inventory, title);
+	public InventoryScreenMixin(InventoryMenu handler, RecipeBookComponent<?> recipeBook, Inventory inventory, Component title) {
+		super(handler, recipeBook, inventory, title);
 	}
 
 
@@ -52,8 +52,8 @@ public abstract class InventoryScreenMixin extends AbstractContainerScreen<Inven
 		return Utils.isOnSkyblock() && SkyblockerConfigManager.get().uiAndVisuals.showEquipmentInInventory ? x + 21 : x;
 	}
 
-	@WrapWithCondition(method = "extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIF)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/inventory/EffectsInInventory;extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;II)V"))
-	private boolean skyblocker$dontExtractStatusEffects(EffectsInInventory statusEffectsDisplay, GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+	@WrapWithCondition(method = "extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/inventory/EffectsInInventory;extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V"))
+	private boolean skyblocker$dontExtractStatusEffects(EffectsInInventory statusEffectsDisplay, GuiGraphicsExtractor graphics) {
 		return !(Utils.isOnSkyblock() && SkyblockerConfigManager.get().uiAndVisuals.hideStatusEffectOverlay || Utils.isInGarden() && SkyblockerConfigManager.get().farming.plotsWidget.enabled);
 	}
 
@@ -80,9 +80,12 @@ public abstract class InventoryScreenMixin extends AbstractContainerScreen<Inven
 		recipeBookToggleCallbacks.forEach(Runnable::run);
 	}
 
-	@Inject(method = "init", at = @At("HEAD"))
-	private void skyblocker$clearRecipeToggleCallbacks(CallbackInfo ci) {
+	// InventoryScreen no longer declares init() in 26.4, so there is nothing to inject into.
+	// Add an override instead, which clears the callbacks and then runs AbstractRecipeBookScreen.init().
+	@Override
+	protected void init() {
 		recipeBookToggleCallbacks.clear();
+		super.init();
 	}
 
 	@Override
