@@ -260,6 +260,18 @@ loom {
 	}
 }
 
+// TEMPORARY (26.4 port): Dandelion has no 26.4 build yet, so tests and dev runs load the 26.3 build with its
+// Minecraft requirement relaxed through a Fabric Loader dependency override. Remove once Dandelion is updated.
+tasks.named("runClient") {
+	def overridesFile = file("dev/config/fabric_loader_dependencies.json")
+	def configDir = file("run/config")
+	inputs.file(overridesFile)
+	doFirst {
+		configDir.mkdirs()
+		java.nio.file.Files.copy(overridesFile.toPath(), new File(configDir, overridesFile.name).toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING)
+	}
+}
+
 sourceSets {
 	main {
 		java {
@@ -309,9 +321,8 @@ test {
 	def mixinAudit = providers.systemProperty("skyblocker.mixinAudit")
 	if (mixinAudit.isPresent()) systemProperty("skyblocker.mixinAudit", mixinAudit.get())
 
-	// TEMPORARY (26.4 port): Dandelion has no 26.4 build yet, so tests load the 26.3 build with its
-	// Minecraft requirement relaxed through a Fabric Loader dependency override. Remove once Dandelion is updated.
-	def overridesFile = file("src/test/config/fabric_loader_dependencies.json")
+	// TEMPORARY (26.4 port): see the runClient task below
+	def overridesFile = file("dev/config/fabric_loader_dependencies.json")
 	def testRunDir = layout.buildDirectory.dir("test-run").get().asFile
 	inputs.file(overridesFile)
 	workingDir = testRunDir
