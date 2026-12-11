@@ -29,6 +29,7 @@ import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.narration.NarratableEntry;
 import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
+import net.minecraft.client.gui.narration.NarrationTrigger;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -215,7 +216,7 @@ public class ShortcutsConfigListWidget extends ContainerObjectSelectionList<Shor
 		public List<? extends NarratableEntry> narratables() {
 			return List.of(new NarratableEntry() {
 				@Override
-				public NarrationPriority narrationPriority() {
+				public NarrationPriority narrationPriority(NarrationTrigger narrationTrigger) {
 					return NarrationPriority.HOVERED;
 				}
 
@@ -254,7 +255,7 @@ public class ShortcutsConfigListWidget extends ContainerObjectSelectionList<Shor
 		public List<? extends NarratableEntry> narratables() {
 			return List.of(new NarratableEntry() {
 				@Override
-				public NarrationPriority narrationPriority() {
+				public NarrationPriority narrationPriority(NarrationTrigger narrationTrigger) {
 					return NarrationPriority.HOVERED;
 				}
 

@@ -25,7 +25,6 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
-import net.minecraft.client.renderer.pipeline.RenderPipelines;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
@@ -293,7 +292,7 @@ public class SkyblockerCreditsScreen extends Screen {
 	}
 
 	private void extractVignette(GuiGraphicsExtractor graphics) {
-		graphics.blit(RenderPipelines.VIGNETTE, VIGNETTE, 0, 0, 0f, 0f, this.width, this.height, this.width, this.height);
+		graphics.blit(GuiPipeline.VIGNETTE, VIGNETTE, 0, 0, 0f, 0f, this.width, this.height, this.width, this.height);
 	}
 
 	private void extractLogo(GuiGraphicsExtractor graphics, int width, int heightOffset) {

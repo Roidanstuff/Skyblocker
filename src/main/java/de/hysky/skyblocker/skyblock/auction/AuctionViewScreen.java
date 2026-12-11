@@ -304,7 +304,7 @@ public class AuctionViewScreen extends AbstractCustomHypixelGUI<AuctionHouseScre
 			} else if (lowerCase.contains("own auction")) { // it's yours
 				changeState(BuyState.OWN_AUCTION);
 			}
-			text.visit((style, asString) -> {
+			text.visitUnbounded((style, asString) -> {
 				// The regex removes [, ] and +. To ignore mvp++ rank and orange + in mvp+
 				String res = Objects.equals(style.getColor(), TextColor.fromLegacyFormat(ChatFormatting.GOLD)) && !asString.matches(".*[]\\[+].*") && !asString.contains("Collect") ? asString : null;
 				return Optional.ofNullable(res);

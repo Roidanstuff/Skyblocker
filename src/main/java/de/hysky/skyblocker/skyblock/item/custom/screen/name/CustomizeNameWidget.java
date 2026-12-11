@@ -197,13 +197,13 @@ public class CustomizeNameWidget extends AbstractContainerWidget {
 			return;
 		}
 		SetStyleVisitor setStyleVisitor = new SetStyleVisitor(style, selectionStart, selectionEnd);
-		text.visit(setStyleVisitor, Style.EMPTY);
+		text.visitUnbounded(setStyleVisitor, Style.EMPTY);
 		setText(setStyleVisitor.getNewText());
 	}
 
 	private void updateStyleButtons() {
 		GetStyleVisitor styleVisitor = new GetStyleVisitor(selectionStart, selectionEnd);
-		text.visit(styleVisitor, Style.EMPTY);
+		text.visitUnbounded(styleVisitor, Style.EMPTY);
 		Style style = styleVisitor.getStyle();
 		for (FormattingButton button : formattingButtons) {
 			button.update(style);
@@ -259,7 +259,7 @@ public class CustomizeNameWidget extends AbstractContainerWidget {
 			setText(Component.literal(str).setStyle(insertAs != null ? insertAs : Style.EMPTY));
 		} else {
 			InsertTextVisitor visitor = new InsertTextVisitor(str, insertAs, selectionStart, selectionEnd);
-			text.visit(visitor, Style.EMPTY);
+			text.visitUnbounded(visitor, Style.EMPTY);
 			setText(visitor.getNewText());
 			insertAs = null;
 		}
@@ -441,7 +441,7 @@ public class CustomizeNameWidget extends AbstractContainerWidget {
 				renderedSelectionEnd = selectionEnd;
 				updateMePrettyPlease = false;
 				GetRenderWidthVisitor getRenderWidthVisitor = new GetRenderWidthVisitor(selectionStart, selectionEnd);
-				text.visit(getRenderWidthVisitor, Style.EMPTY);
+				text.visitUnbounded(getRenderWidthVisitor, Style.EMPTY);
 				renderStart = getRenderWidthVisitor.getWidths().firstInt();
 				renderEnd = getRenderWidthVisitor.getWidths().secondInt();
 			}
@@ -534,7 +534,7 @@ public class CustomizeNameWidget extends AbstractContainerWidget {
 		@Override
 		public void onClick(MouseButtonEvent click, boolean doubled) {
 			GetClickedPositionVisitor getClickedPositionVisitor = new GetClickedPositionVisitor((int) click.x() - getTextX());
-			text.visit(getClickedPositionVisitor, Style.EMPTY);
+			text.visitUnbounded(getClickedPositionVisitor, Style.EMPTY);
 			selectionStart = selectionEnd = getClickedPositionVisitor.getPosition() < 0 ? textString.length() : getClickedPositionVisitor.getPosition();
 			updateStyleButtons();
 		}
@@ -542,7 +542,7 @@ public class CustomizeNameWidget extends AbstractContainerWidget {
 		@Override
 		protected void onDrag(MouseButtonEvent click, double offsetX, double offsetY) {
 			GetClickedPositionVisitor getClickedPositionVisitor = new GetClickedPositionVisitor((int) click.x() - getTextX());
-			text.visit(getClickedPositionVisitor, Style.EMPTY);
+			text.visitUnbounded(getClickedPositionVisitor, Style.EMPTY);
 			selectionStart = getClickedPositionVisitor.getPosition() < 0 ? textString.length() : getClickedPositionVisitor.getPosition();
 			updateStyleButtons();
 		}

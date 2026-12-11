@@ -80,7 +80,8 @@ public abstract class HudConfigScreen extends Screen {
 	 */
 	protected void extractRenderState(GuiGraphicsExtractor graphics, List<BasicWidget> widgets, float delta) {
 		for (BasicWidget widget : widgets) {
-			widget.extractRenderState(graphics, -1, -1, delta);
+			// Previews are drawn as if the mouse were off screen, so nothing shows as hovered
+			graphics.extractWithoutMouse(() -> widget.extractRenderState(graphics));
 		}
 	}
 

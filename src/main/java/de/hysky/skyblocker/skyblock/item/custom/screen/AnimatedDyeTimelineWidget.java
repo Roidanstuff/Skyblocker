@@ -7,9 +7,10 @@ import java.util.List;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.platform.NativeImage;
+import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.renderpearl.api.textures.FilterMode;
 import org.jspecify.annotations.Nullable;
 
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.AbstractContainerWidget;
@@ -19,7 +20,6 @@ import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.CommonColors;
@@ -29,13 +29,14 @@ import de.hysky.skyblocker.config.SkyblockerConfigManager;
 import de.hysky.skyblocker.skyblock.item.custom.CustomArmorAnimatedDyes;
 import de.hysky.skyblocker.utils.OkLabColor;
 import de.hysky.skyblocker.utils.render.GuiHelper;
+import de.hysky.skyblocker.utils.render.UploadableTexture;
 
 public class AnimatedDyeTimelineWidget extends AbstractContainerWidget implements Closeable {
 	private static final Identifier GRADIENT_TEXTURE = SkyblockerMod.id("generated/dye_gradient");
 	private static final int HORIZONTAL_MARGIN = 3;
 	private static final int VERTICAL_MARGIN = 1;
 
-	private DynamicTexture gradientTexture;
+	private UploadableTexture gradientTexture;
 	private int textureWidth;
 	private int textureHeight;
 	private final FrameCallback frameCallback;
@@ -52,11 +53,9 @@ public class AnimatedDyeTimelineWidget extends AbstractContainerWidget implement
 	}
 
 	private void createImage(int width, int height) {
-		gradientTexture = new DynamicTexture("TimelineGradient", width - HORIZONTAL_MARGIN * 2, height - VERTICAL_MARGIN * 2, true);
-		assert gradientTexture.getPixels() != null;
+		gradientTexture = new UploadableTexture(GRADIENT_TEXTURE, () -> "TimelineGradient", width - HORIZONTAL_MARGIN * 2, height - VERTICAL_MARGIN * 2, RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST));
 		textureWidth = gradientTexture.getPixels().getWidth();
 		textureHeight = gradientTexture.getPixels().getHeight();
-		Minecraft.getInstance().getTextureManager().register(GRADIENT_TEXTURE, gradientTexture);
 	}
 
 	/**
@@ -281,7 +280,7 @@ public class AnimatedDyeTimelineWidget extends AbstractContainerWidget implement
 
 	@Override
 	public void close() {
-		Minecraft.getInstance().getTextureManager().release(GRADIENT_TEXTURE);
+		gradientTexture.close();
 	}
 
 	public interface FrameCallback {

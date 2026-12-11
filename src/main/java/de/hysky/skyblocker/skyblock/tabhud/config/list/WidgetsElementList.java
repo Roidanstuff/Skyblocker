@@ -85,8 +85,10 @@ public class WidgetsElementList extends ContainerObjectSelectionList<WidgetsList
 	}
 
 	@Override
-	protected void extractItem(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta, WidgetsListEntry entry) {
-		super.extractItem(graphics, mouseX, mouseY, delta, entry);
+	protected void extractItem(GuiGraphicsExtractor graphics, WidgetsListEntry entry) {
+		super.extractItem(graphics, entry);
+		int mouseX = graphics.mouseX();
+		int mouseY = graphics.mouseY();
 		if (!enableEditing || this.getSelected() != entry) return;
 
 		int x = entry.getX();

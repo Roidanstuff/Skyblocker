@@ -263,7 +263,9 @@ public class WidgetsListScreen extends Screen implements ContainerListener {
 		widgetsElementList.updateList();
 		switch (slot) {
 			case 45 -> {
-				widgetsElementList.setIsOnSecondPage(previousPage.setVisible(stack.is(Items.ARROW)));
+				boolean hasPreviousPage = stack.is(Items.ARROW);
+				previousPage.setVisible(hasPreviousPage);
+				widgetsElementList.setIsOnSecondPage(hasPreviousPage);
 				return;
 			}
 			case 51, 53 -> {
