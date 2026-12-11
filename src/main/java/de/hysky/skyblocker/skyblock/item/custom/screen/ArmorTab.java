@@ -82,7 +82,7 @@ public class ArmorTab extends GridLayoutTab implements Closeable {
 	//  as the head selection widget's width, even though the color selection widget is not visible.
 	//  This results in the head selection widgets not being centered correctly on small screen widths.
 	public ArmorTab(CustomizeScreen parent) {
-		super(Component.translatable("skyblocker.customization.armor"));
+		super();
 		this.parent = parent;
 		layout.rowSpacing(PADDING / 2).columnSpacing(PADDING);
 

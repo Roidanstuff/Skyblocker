@@ -24,9 +24,7 @@ public class TextureTextElement extends Element {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor context) {
-		int x = context.mouseX();
-		int y = context.mouseY();
+	public void extractRenderState(GuiGraphicsExtractor context, int x, int y) {
 		int offset = SkyblockerConfigManager.get().uiAndVisuals.tabHud.compactWidgets ? 2 : 4;
 		context.blit(GuiPipeline.TEXTURED, texture, x, y, 0, 0, textureWidth, textureHeight, textureWidth, textureHeight);
 		context.text(txtRend, text, x + textureWidth + PAD_L, y + offset, CommonColors.WHITE, false);

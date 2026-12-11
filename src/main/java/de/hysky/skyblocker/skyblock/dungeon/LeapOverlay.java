@@ -214,7 +214,7 @@ public class LeapOverlay extends Screen implements ContainerListener {
 
 		@Override
 		protected void extractContents(GuiGraphicsExtractor graphics) {
-			Identifier texture = this.isHoveredOrFocused() || reference.uuid().equals(LeapOverlay.this.hovered) ? BUTTON_HIGHLIGHTED : BUTTON;
+			Identifier texture = (this.isHovered() || this.isFocused()) || reference.uuid().equals(LeapOverlay.this.hovered) ? BUTTON_HIGHLIGHTED : BUTTON;
 			graphics.blitSprite(GuiPipeline.TEXTURED, texture, this.getX(), this.getY(), this.getWidth(), this.getHeight());
 
 			Matrix3x2fStack matrices = graphics.pose();

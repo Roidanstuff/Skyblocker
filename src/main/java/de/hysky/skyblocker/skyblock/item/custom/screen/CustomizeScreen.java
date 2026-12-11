@@ -22,7 +22,6 @@ import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.tabs.MenuTabBar;
 import net.minecraft.client.gui.components.tabs.TabManager;
-import net.minecraft.client.gui.components.tabs.TabNavigationBar;
 import net.minecraft.client.gui.layouts.LinearLayout;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
@@ -53,7 +52,7 @@ public class CustomizeScreen extends Screen {
 
 	private final TabManager tabManager = new TabManager(this::addRenderableWidget, this::removeWidget);
 	private final boolean item;
-	private TabNavigationBar tabNavigation;
+	private MenuTabBar tabNavigation;
 
 	private final LinearLayout footerLayout = LinearLayout.horizontal().spacing(5);
 	private ArmorTab armorTab;
@@ -113,7 +112,9 @@ public class CustomizeScreen extends Screen {
 
 		armorTab = new ArmorTab(this);
 		tabNavigation = MenuTabBar.builder(tabManager, width)
-				.addTabs(armorTab, new ItemTab(this))
+				// 26.4 moved tab titles from the tab to the tab bar
+				.addTab(Component.translatable("skyblocker.customization.armor"), armorTab)
+				.addTab(Component.translatable("skyblocker.customization.item"), new ItemTab(this))
 				.build();
 		int i = tabNavigation.getRectangle().bottom();
 		tabNavigation.arrangeElements(width);

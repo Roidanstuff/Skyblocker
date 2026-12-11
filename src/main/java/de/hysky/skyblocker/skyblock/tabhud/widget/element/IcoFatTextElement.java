@@ -36,9 +36,7 @@ class IcoFatTextElement extends Element {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor graphics) {
-		int x = graphics.mouseX();
-		int y = graphics.mouseY();
+	public void extractRenderState(GuiGraphicsExtractor graphics, int x, int y) {
 		int textX = x + ICO_DIM.get() + PAD_L;
 		extractIcon(graphics, ico, x, y + ICO_OFFS);
 		graphics.text(txtRend, line1, textX, y, CommonColors.WHITE, false);

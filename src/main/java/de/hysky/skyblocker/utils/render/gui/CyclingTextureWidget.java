@@ -63,7 +63,7 @@ public class CyclingTextureWidget<T extends Enum<T> & Supplier<Identifier>> exte
 
 	@Override
 	protected void extractWidgetRenderState(GuiGraphicsExtractor context) {
-		var button = BUTTON.get(this.active, this.isHoveredOrFocused());
+		var button = BUTTON.get(this.active, this.isHovered() || this.isFocused());
 		context.blitSprite(GuiPipeline.TEXTURED, button, this.getX(),
 				this.getY(), width, height);
 		context.blit(GuiPipeline.TEXTURED, getCurrent().get(),

@@ -91,7 +91,7 @@ public class ConfirmationPromptHelper {
 
 	private static boolean onMessage(Component message, boolean overlay) {
 		if (Utils.isOnSkyblock() && !overlay && SkyblockerConfigManager.get().chat.confirmationPromptHelper && containsConfirmationPhrase(message)) {
-			Optional<String> confirmationCommand = message.visit((style, asString) -> {
+			Optional<String> confirmationCommand = message.visitUnbounded((style, asString) -> {
 				ClickEvent event = style.getClickEvent();
 				asString = asString.replaceAll("\\s+", " ").trim();	// clear newline '\n' and trim spaces
 

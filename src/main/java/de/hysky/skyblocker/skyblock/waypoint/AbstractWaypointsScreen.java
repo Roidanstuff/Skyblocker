@@ -82,8 +82,14 @@ public abstract class AbstractWaypointsScreen<T extends Screen> extends Screen {
 		// Not using layout due to dynamic height.
 		islandWidget = addRenderableWidget(new DropdownWidget<>(minecraft, width - 160, 8, 150, height - 8, locations, this::islandChanged, island, _ -> {}));
 		islandWidget.setFormatter(location -> location == Location.UNKNOWN ? Component.literal("Everywhere").withColor(TextColor.YELLOW) : Component.literal(location.toString()));
-		addRenderableOnly(popupContainer);
 		repositionElements();
+	}
+
+	@Override
+	public void extractRenderState(GuiGraphicsExtractor graphics) {
+		super.extractRenderState(graphics);
+		// Drawn last so the popup is on top. 26.4 removed addRenderableOnly.
+		popupContainer.extractRenderState(graphics);
 	}
 
 	protected void setPopup(LayoutElement w, int x, int y) {

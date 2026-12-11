@@ -35,7 +35,7 @@ public class PlayerWidget extends AbstractWidget {
 	@Override
 	protected void onDrag(MouseButtonEvent click, double offsetX, double offsetY) {
 		super.onDrag(click, offsetX, offsetY);
-		this.xRotation = Mth.clamp(this.xRotation - (float) offsetY * 2.5f, -50.0f, 50.0f);
+		this.xRotation = Math.clamp(this.xRotation - (float) offsetY * 2.5f, -50.0f, 50.0f);
 		this.yRotation += (float) offsetX * 2.5f;
 	}
 
