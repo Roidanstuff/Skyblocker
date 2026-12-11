@@ -304,6 +304,18 @@ test {
 	useJUnitPlatform()
 
 	systemProperty("IS_TEST_ENV", "true")
+
+	// TEMPORARY (26.4 port): Dandelion has no 26.4 build yet, so tests load the 26.3 build with its
+	// Minecraft requirement relaxed through a Fabric Loader dependency override. Remove once Dandelion is updated.
+	def overridesFile = file("src/test/config/fabric_loader_dependencies.json")
+	def testRunDir = layout.buildDirectory.dir("test-run").get().asFile
+	inputs.file(overridesFile)
+	workingDir = testRunDir
+	doFirst {
+		def configDir = new File(testRunDir, "config")
+		configDir.mkdirs()
+		java.nio.file.Files.copy(overridesFile.toPath(), new File(configDir, overridesFile.name).toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING)
+	}
 }
 
 spotless {
