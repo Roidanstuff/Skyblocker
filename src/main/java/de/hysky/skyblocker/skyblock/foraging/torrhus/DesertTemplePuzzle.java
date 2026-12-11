@@ -2,6 +2,7 @@ package de.hysky.skyblocker.skyblock.foraging.torrhus;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -20,8 +21,9 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.Mth;
 import net.minecraft.world.item.DyeColor;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.StainedGlassBlock;
 import net.minecraft.world.phys.Vec3;
 
@@ -68,6 +70,9 @@ public class DesertTemplePuzzle {
 	private static final float[] WHITE = { 1f, 1f, 1f };
 	private static final float LINE_WIDTH = 5f;
 	private static List<DyeColor> buttonOrder = List.of();
+	/** 26.4's {@code StainedGlassBlock.getColor()} returns a tint instead of the dye, so map each glass block back to its dye. */
+	private static final Map<Block, DyeColor> STAINED_GLASS_COLOURS = Arrays.stream(DyeColor.values())
+			.collect(Collectors.toUnmodifiableMap(Blocks.STAINED_GLASS::pick, Function.identity()));
 
 	@Init
 	public static void init() {
@@ -103,8 +108,10 @@ public class DesertTemplePuzzle {
 		while (!queue.isEmpty()) {
 			BlockPos current = queue.remove();
 
-			if (level.getBlockState(current).getBlock() instanceof StainedGlassBlock glassBlock) {
-				colours.add(glassBlock.getColor());
+			DyeColor glassColour = STAINED_GLASS_COLOURS.get(level.getBlockState(current).getBlock());
+
+			if (glassColour != null) {
+				colours.add(glassColour);
 			}
 
 			for (Vector3ic offset : NEIGHBOUR_OFFSETS) {
@@ -156,7 +163,7 @@ public class DesertTemplePuzzle {
 				collector.submitLinesFromPoints(new Vec3[] { start, end }, WHITE, 1f, LINE_WIDTH, false);
 
 				Quaternionf rotation = new Quaternionf().rotationTo(new Vector3f(1.0f, 0.0f, 0.0f), end.subtract(start).toVector3f().normalize());
-				float len = (float) Mth.clamp(end.distanceTo(start) * 0.1f, 0.1f, 1.0);
+				float len = (float) Math.clamp(end.distanceTo(start) * 0.1f, 0.1f, 1.0);
 				Vector3f[] tips = new Vector3f[]{
 						rotation.transform(-len, len, 0.0f, new Vector3f()),
 						rotation.transform(-len, 0.0f, len, new Vector3f()),
