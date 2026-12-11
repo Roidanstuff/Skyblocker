@@ -34,7 +34,7 @@ public class JsonValueInput {
 		return switch (codec.parse(JsonOps.INSTANCE, element)) {
 			case DataResult.Success<T> success -> Optional.of(success.value());
 			case DataResult.Error<T> error -> {
-				reporter.report(() -> "Failed to decode value '" + element + "' from field '" + name + "': " + error.message());
+				reporter.reportWarning(() -> "Failed to decode value '" + element + "' from field '" + name + "': " + error.message());
 				yield error.partialValue();
 			}
 		};
@@ -44,7 +44,7 @@ public class JsonValueInput {
 		return switch (JsonOps.INSTANCE.getMap(this.input).flatMap(/* lambda$read$0 */ map -> codec.decode(JsonOps.INSTANCE, map))) {
 			case DataResult.Success<T> success -> Optional.of(success.value());
 			case DataResult.Error<T> error -> {
-				this.reporter.report(() ->  "Failed to decode from map: " + error.message());
+				this.reporter.reportWarning(() ->  "Failed to decode from map: " + error.message());
 				yield error.partialValue();
 			}
 		};
@@ -102,7 +102,7 @@ public class JsonValueInput {
 		JsonElement element = input.get(name);
 		if (element == null) return Optional.empty();
 		if (!element.isJsonPrimitive()) {
-			reporter.report(expectedPrimtiveProblem(name, element));
+			reporter.reportWarning(expectedPrimtiveProblem(name, element));
 			return Optional.empty();
 		}
 		return Optional.of(element.getAsBoolean());
@@ -112,7 +112,7 @@ public class JsonValueInput {
 		JsonElement element = input.get(name);
 		if (element == null) return defaultValue;
 		if (!element.isJsonPrimitive()) {
-			reporter.report(expectedPrimtiveProblem(name, element));
+			reporter.reportWarning(expectedPrimtiveProblem(name, element));
 			return defaultValue;
 		}
 		return element.getAsBoolean();
@@ -122,18 +122,18 @@ public class JsonValueInput {
 		JsonElement element = input.get(name);
 		if (element == null) return null;
 		if (!element.isJsonPrimitive()) {
-			reporter.report(expectedPrimtiveProblem(name, element));
+			reporter.reportWarning(expectedPrimtiveProblem(name, element));
 			return null;
 		}
 		try {
 			return element.getAsJsonPrimitive().getAsNumber();
 		} catch (NumberFormatException _) {
-			reporter.report(() -> "Expected valid number for " + name + ", got " + element.getAsString() + " instead.");
+			reporter.reportWarning(() -> "Expected valid number for " + name + ", got " + element.getAsString() + " instead.");
 			return null;
 		}
 	}
 
-	private static ProblemReporter.Problem expectedPrimtiveProblem(String name, JsonElement element) {
+	private static ProblemReporter.Warning expectedPrimtiveProblem(String name, JsonElement element) {
 		return () -> "Expected json primitive for " + name + ", got " + element.getClass().getSimpleName() + " instead.";
 	}
 }
