@@ -13,8 +13,6 @@ import mezz.jei.api.registration.IRecipeCategoryRegistration;
 import mezz.jei.api.registration.IRecipeRegistration;
 import mezz.jei.api.registration.ISubtypeRegistration;
 import mezz.jei.fabric.events.JeiLifecycleEvents;
-import mezz.jei.library.ingredients.subtypes.SubtypeInterpreters;
-import mezz.jei.library.load.registration.SubtypeRegistration;
 
 import net.minecraft.client.gui.screens.inventory.ContainerScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
@@ -55,9 +53,9 @@ public class SkyblockerJEIPlugin implements IModPlugin {
 
 	@Override
 	public void registerItemSubtypes(ISubtypeRegistration registration) {
-		@SuppressWarnings("unused")
-		SubtypeInterpreters interpreters = ((SubtypeRegistration) registration).getInterpreters();
-		ItemRepository.getItemsStream().filter(stack -> !interpreters.contains(VanillaTypes.ITEM_STACK, stack.getStackOrThrow())).map(FlexibleItemStack::getStackOrThrow).distinct().forEach(item ->
+		// JEI 32 combines the interpreters every plugin registers for an item instead of rejecting a second one,
+		// and no longer exposes its registry, so items another plugin already interprets are no longer skipped.
+		ItemRepository.getItemsStream().map(FlexibleItemStack::getStackOrThrow).distinct().forEach(item ->
 				registration.registerSubtypeInterpreter(item.getItem(), (stack, _) -> ItemStackComponentizationFixer.componentsAsString(stack))
 		);
 	}

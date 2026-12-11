@@ -1,6 +1,10 @@
 package de.hysky.skyblocker.skyblock.experiment;
 
+import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
@@ -14,13 +18,18 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.block.StainedGlassPaneBlock;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 
 import de.hysky.skyblocker.config.configs.HelperConfig;
 import de.hysky.skyblocker.utils.container.ContainerSolverManager;
 import de.hysky.skyblocker.utils.render.gui.ColorHighlight;
 
 public final class UltrasequencerSolver extends ExperimentSolver {
+	/** 26.4's {@code StainedGlassPaneBlock.getColor()} returns a tint instead of the dye, so map each pane block back to its dye. */
+	private static final Map<Block, DyeColor> STAINED_GLASS_PANE_COLOURS = Arrays.stream(DyeColor.values())
+			.collect(Collectors.toUnmodifiableMap(Blocks.STAINED_GLASS_PANE::pick, Function.identity()));
+
 	public static final UltrasequencerSolver INSTANCE = new UltrasequencerSolver();
 	/**
 	 * The playable slots of Ultrasequencer in the Metaphysical level.
@@ -133,8 +142,7 @@ public final class UltrasequencerSolver extends ExperimentSolver {
 			for (int paneSlot : PANE_SLOTS) {
 				ItemStack slotItem = slotMap.get(paneSlot);
 
-				if (slotItem != null && !slotItem.isEmpty() && slotItem.getItem() instanceof BlockItem blockItem && blockItem.getBlock() instanceof StainedGlassPaneBlock stainedGlassPaneBlock) {
-					DyeColor paneColor = stainedGlassPaneBlock.getColor();
+				if (slotItem != null && !slotItem.isEmpty() && slotItem.getItem() instanceof BlockItem blockItem && STAINED_GLASS_PANE_COLOURS.get(blockItem.getBlock()) instanceof DyeColor paneColor) {
 
 					// Filter out black stained glass panes that border the solver
 					if (paneColor == DyeColor.BLACK) continue;
