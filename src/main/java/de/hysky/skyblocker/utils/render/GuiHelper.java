@@ -48,6 +48,7 @@ public class GuiHelper {
 	/**
 	 * Suitable for rendering two blurred rectangles at once
 	 */
+	private static final GuiPipeline BLURRED_RECTANGLE = GuiPipeline.of(() -> SkyblockerRenderPipelines.BLURRED_RECTANGLE);
 	private static final TexturePool BLIT_TEXTURE_POOL = TexturePool.create("Blit Pool", 4, GpuTexture.USAGE_TEXTURE_BINDING | GpuTexture.USAGE_COPY_DST, GpuFormat.RGBA8_UNORM);
 	private static int blitIndexForFrame = -1;
 
@@ -135,7 +136,7 @@ public class GuiHelper {
 		// Pass the radius through the vertex colour - least painful way to do this
 		int vertexColour = ARGB.color(radius, 255, 255);
 
-		((GuiGraphicsExtractorInvoker) graphics).invokeInnerFill(SkyblockerRenderPipelines.BLURRED_RECTANGLE, TextureSetup.singleTexture(blitTextureView, sampler), x0, y0, x1, y1, vertexColour, null);
+		((GuiGraphicsExtractorInvoker) graphics).invokeInnerFill(BLURRED_RECTANGLE, TextureSetup.singleTexture(blitTextureView, sampler), x0, y0, x1, y1, vertexColour, null);
 	}
 
 	public static void onWindowResize() {

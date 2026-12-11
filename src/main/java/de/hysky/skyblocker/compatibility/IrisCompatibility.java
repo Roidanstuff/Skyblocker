@@ -10,7 +10,6 @@ import com.mojang.logging.LogUtils;
 import org.slf4j.Logger;
 
 import net.fabricmc.loader.api.FabricLoader;
-import net.minecraft.client.renderer.pipeline.RenderPipelines;
 
 import de.hysky.skyblocker.utils.render.SkyblockerRenderPipelines;
 
@@ -30,7 +29,7 @@ public class IrisCompatibility {
 		if (IRIS_ENABLED) {
 			assignPipeline(SkyblockerRenderPipelines.FILLED_INSTANCED, "BASIC");
 			assignPipeline(SkyblockerRenderPipelines.FILLED_THROUGH_WALLS_INSTANCED, "BASIC");
-			assignPipeline(RenderPipelines.DEBUG_FILLED_BOX, "BASIC");
+			assignPipeline(SkyblockerRenderPipelines.DEBUG_FILLED_BOX, "BASIC");
 			assignPipeline(SkyblockerRenderPipelines.FILLED_THROUGH_WALLS, "BASIC");
 			assignPipeline(SkyblockerRenderPipelines.OUTLINED_BOX_INSTANCED, "LINES");
 			assignPipeline(SkyblockerRenderPipelines.OUTLINED_BOX_THROUGH_WALLS_INSTANCED, "LINES");

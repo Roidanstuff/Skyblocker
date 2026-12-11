@@ -9,7 +9,6 @@ import org.joml.Vector3f;
 import net.minecraft.client.renderer.feature.FeatureFrameContext;
 import net.minecraft.client.renderer.feature.FeatureRendererType;
 import net.minecraft.client.renderer.feature.submit.SubmitNode;
-import net.minecraft.client.renderer.pipeline.RenderPipelines;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.world.phys.Vec3;
 
@@ -27,7 +26,7 @@ public class LinesFeatureRenderer extends PrimitiveFeatureRenderer<LinesFeatureR
 
 			for (LinesRenderState state : submit.states()) {
 				Vec3[] points = state.points();
-				VertexConsumer builder = this.getVertexBuilder(submit.throughWalls() ? SkyblockerRenderPipelines.LINES_THROUGH_WALLS : RenderPipelines.LINES, RenderPipelines.OIT_LINES_TRANSLUCENT);
+				VertexConsumer builder = this.getVertexBuilder(submit.throughWalls() ? SkyblockerRenderPipelines.LINES_THROUGH_WALLS : SkyblockerRenderPipelines.LINES, SkyblockerRenderPipelines.OIT_LINES_TRANSLUCENT);
 
 				for (int i = 0; i < points.length; i++) {
 					Vec3 nextPoint = points[i + 1 == points.length ? i - 1 : i + 1];

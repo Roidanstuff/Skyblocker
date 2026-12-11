@@ -9,7 +9,6 @@ import org.joml.Vector3f;
 import net.minecraft.client.renderer.feature.FeatureFrameContext;
 import net.minecraft.client.renderer.feature.FeatureRendererType;
 import net.minecraft.client.renderer.feature.submit.SubmitNode;
-import net.minecraft.client.renderer.pipeline.RenderPipelines;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.world.phys.Vec3;
 
@@ -26,7 +25,7 @@ public class CursorLineFeatureRenderer extends PrimitiveFeatureRenderer<CursorLi
 					.translate((float) -submit.camera().pos.x, (float) -submit.camera().pos.y, (float) -submit.camera().pos.z);
 
 			for (CursorLineRenderState state : submit.states()) {
-				VertexConsumer builder = this.getVertexBuilder(SkyblockerRenderPipelines.LINES_THROUGH_WALLS, RenderPipelines.OIT_LINES_TRANSLUCENT);
+				VertexConsumer builder = this.getVertexBuilder(SkyblockerRenderPipelines.LINES_THROUGH_WALLS, SkyblockerRenderPipelines.OIT_LINES_TRANSLUCENT);
 
 				// Start drawing the line from a point slightly in front of the camera
 				Vec3 point = state.point();

@@ -17,10 +17,10 @@ import net.minecraft.client.renderer.StagedVertexBuffer;
 import net.minecraft.client.renderer.feature.FeatureFrameContext;
 import net.minecraft.client.renderer.feature.FeatureRenderer;
 import net.minecraft.client.renderer.feature.submit.SubmitNode;
-import net.minecraft.client.renderer.oit.OitPipelineSet;
 import net.minecraft.client.renderer.oit.OitStage;
 
 import de.hysky.skyblocker.utils.render.InstancingParameters;
+import de.hysky.skyblocker.utils.render.OitPipelineSet;
 
 public abstract class PrimitiveFeatureRenderer<Submit extends SubmitNode> implements FeatureRenderer<Submit> {
 	private PrimitiveFeatureRenderer.@Nullable Group currentGroup;
@@ -83,7 +83,7 @@ public abstract class PrimitiveFeatureRenderer<Submit extends SubmitNode> implem
 	}
 
 	private static void executeDraw(RenderPass renderPass, RenderPipeline pipeline, PreparedPrimitiveDraw draw, StagedVertexBuffer.ExecuteInfo info) {
-		renderPass.setPipeline(RenderSystem.getCompiledPipeline(pipeline));
+		renderPass.setPipeline(RenderSystem.getCompiledPipeline(pipeline, renderPass.activeSubpass()));
 
 		InstancingParameters instancing = draw.instancing();
 
