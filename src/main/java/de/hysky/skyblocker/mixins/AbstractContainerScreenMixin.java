@@ -1,6 +1,5 @@
 package de.hysky.skyblocker.mixins;
 
-import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
@@ -99,9 +98,6 @@ public abstract class AbstractContainerScreenMixin<T extends AbstractContainerMe
 	@Shadow
 	@Final
 	protected T menu;
-
-	@Shadow
-	protected abstract List<Component> getTooltipFromContainerItem(ItemStack stack);
 
 	protected AbstractContainerScreenMixin(Component title) {
 		super(title);
