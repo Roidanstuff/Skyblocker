@@ -58,7 +58,7 @@ public class ProfileViewer {
 
 	/// Ensures that "dummy" players aren't included in command suggestions
 	private static String[] getPlayerSuggestions(FabricClientCommandSource source) {
-		return source.getOnlinePlayerNames().stream()
+		return source.onlinePlayerNames().stream()
 				.filter(playerName -> playerName.matches("[A-Za-z0-9_]+"))
 				.toArray(String[]::new);
 	}

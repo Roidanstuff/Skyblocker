@@ -127,9 +127,7 @@ public class RoomPreviewServer {
 	public static @Nullable StructureTemplate getStructureTemplate(String type, String roomName) {
 		Optional<int[]> blockData = DungeonManager.getRoomBlockData(type, roomName);
 		return blockData.map(blocks -> {
-			StructureTemplate template = new StructureTemplate();
-			template.load(BuiltInRegistries.BLOCK, RoomStructure.getCompound(blocks));
-			return template;
+			return StructureTemplate.load(BuiltInRegistries.BLOCK, RoomStructure.getCompound(blocks));
 		}).orElse(null);
 	}
 
