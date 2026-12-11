@@ -12,6 +12,7 @@ import net.azureaaron.dandelion.api.OptionGroup;
 import net.azureaaron.dandelion.api.OptionListener.UpdateType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
 
 import de.hysky.skyblocker.SkyblockerMod;
@@ -51,7 +52,7 @@ public class EventNotificationsCategory {
 									return;
 								}
 								if (soundOption.binding().get() != null)
-									Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(soundOption.binding().get().getSoundEvent(), 1f, 1f));
+									Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(Holder.direct(soundOption.binding().get().getSoundEvent()), 1f, 1f));
 							}
 						})
 						.build())
