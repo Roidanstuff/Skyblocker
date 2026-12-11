@@ -63,7 +63,9 @@ public class CatPicture {
 		recipeBookEasterEgg = true;
 		moveAround = true;
 		renderPosition = null;
-		Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.CAT_SOUNDS.get(CatSoundVariants.SoundSet.CLASSIC).adultSounds().ambientSound(), 1));
+		// 26.4 made the variant sounds optional
+		SoundEvents.CAT_SOUNDS.get(CatSoundVariants.SoundSet.CLASSIC).adultSounds().ambientSound()
+				.ifPresent(sound -> Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(sound)));
 	}
 
 	private static void extractRendering(PrimitiveCollector collector) {

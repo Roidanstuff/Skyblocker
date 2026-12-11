@@ -26,6 +26,7 @@ import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
@@ -237,7 +238,7 @@ public class SoundSelectionPopup extends AbstractPopupScreen {
 			selectedSound = sound;
 			if (doneButton != null) doneButton.active = true;
 			minecraft.getSoundManager().stop();
-			minecraft.getSoundManager().play(SimpleSoundInstance.forUI(sound, 1.0f));
+			minecraft.getSoundManager().play(SimpleSoundInstance.forUI(Holder.direct(sound)));
 			super.onClick(click, doubled);
 		}
 	}
