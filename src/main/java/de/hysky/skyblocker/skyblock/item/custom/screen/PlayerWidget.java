@@ -16,7 +16,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 
 import de.hysky.skyblocker.SkyblockerMod;
-import de.hysky.skyblocker.mixins.accessors.InventoryScreenInvoker;
+import de.hysky.skyblocker.mixins.accessors.EntityPortraitWidgetInvoker;
 
 public class PlayerWidget extends AbstractWidget {
 	private static final Identifier INNER_SPACE_TEXTURE = SkyblockerMod.id("menu_inner_space");
@@ -47,7 +47,7 @@ public class PlayerWidget extends AbstractWidget {
 		Vector3f translation = new Vector3f(0, player.getBbHeight() / 2f + 0.0625f, 0);
 		Quaternionf rotation = new Quaternionf().rotationXYZ(-xRotation * Mth.DEG_TO_RAD, -yRotation * Mth.DEG_TO_RAD, FLIP_ROTATION);
 
-		EntityRenderState renderState = InventoryScreenInvoker.invokeExtractRenderState(this.player);
+		EntityRenderState renderState = EntityPortraitWidgetInvoker.invokeExtractRenderState(this.player);
 		graphics.entity(renderState, size, translation, rotation, null, getX(), getY(), this.getRight(), this.getBottom());
 	}
 

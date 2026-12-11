@@ -305,6 +305,10 @@ test {
 
 	systemProperty("IS_TEST_ENV", "true")
 
+	// Opt-in audit of every mixin, see MixinAuditTest
+	def mixinAudit = providers.systemProperty("skyblocker.mixinAudit")
+	if (mixinAudit.isPresent()) systemProperty("skyblocker.mixinAudit", mixinAudit.get())
+
 	// TEMPORARY (26.4 port): Dandelion has no 26.4 build yet, so tests load the 26.3 build with its
 	// Minecraft requirement relaxed through a Fabric Loader dependency override. Remove once Dandelion is updated.
 	def overridesFile = file("src/test/config/fabric_loader_dependencies.json")
