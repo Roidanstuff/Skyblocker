@@ -23,7 +23,7 @@ public class TexturedQuadFeatureRenderer extends PrimitiveFeatureRenderer<Textur
 	protected void buildGroup(FeatureFrameContext context, List<Submit> submits) {
 		for (Submit submit : submits) {
 			for (TexturedQuadRenderState state : submit.states()) {
-				TextureSetup textureSetup = TextureSetup.singleTexture(context.textureManager().getTexture(state.texture()).getTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST));
+				TextureSetup textureSetup = TextureSetup.singleTexture(context.textureManager().getTexture(state.texture()).textureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST));
 				VertexConsumer builder = this.getVertexBuilder(submit.throughWalls() ? SkyblockerRenderPipelines.TEXTURE_THROUGH_WALLS : SkyblockerRenderPipelines.TEXTURE, SkyblockerRenderPipelines.OIT_TEXTURE, textureSetup);
 				Matrix4f positionMatrix = new Matrix4f()
 						.translate((float) (state.pos().x() - submit.camera().pos.x()), (float) (state.pos().y() - submit.camera().pos.y()), (float) (state.pos().z() - submit.camera().pos.z()))

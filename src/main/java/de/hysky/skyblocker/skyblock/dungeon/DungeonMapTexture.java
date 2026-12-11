@@ -6,6 +6,11 @@ import java.util.Queue;
 import java.util.Set;
 
 import com.mojang.blaze3d.platform.NativeImage;
+import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.renderpearl.api.GpuFormat;
+import com.mojang.renderpearl.api.device.GpuDevice;
+import com.mojang.renderpearl.api.textures.FilterMode;
+import com.mojang.renderpearl.api.textures.GpuTexture;
 import org.joml.Vector2i;
 import org.joml.Vector2ic;
 import org.jspecify.annotations.Nullable;
@@ -18,7 +23,8 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.MapRenderer;
 import net.minecraft.client.renderer.state.MapRenderState;
-import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.client.renderer.texture.ExternalTextureProvider;
+import net.minecraft.client.renderer.texture.TextureResources;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.CommonColors;
@@ -43,7 +49,9 @@ import de.hysky.skyblocker.utils.Utils;
 public class DungeonMapTexture {
 	private static final int MAP_TEXTURE_SIZE = 128;
 	private static final Identifier ID = SkyblockerMod.id("dungeon_map_tex");
-	private static @Nullable DynamicTexture dungeonMapTexture = null;
+	/** The map image on the CPU side. 26.4 removed {@code DynamicTexture}, so this is uploaded by hand like vanilla's map textures. */
+	private static @Nullable NativeImage mapPixels = null;
+	private static @Nullable TextureResources dungeonMapTexture = null;
 	private static boolean requiresUpload = true;
 	private static final MapRenderState MAP_RENDER_STATE = Util.make(new MapRenderState(), state -> state.texture = ID);
 	private static final Set<Room.Type> IGNORED_ROOMS_FOR_CHECKMARK_HIDING = Set.of(Room.Type.ENTRANCE, Room.Type.BLOOD, Room.Type.FAIRY, Room.Type.UNKNOWN);
@@ -54,8 +62,12 @@ public class DungeonMapTexture {
 	@Init
 	public static void init() {
 		ClientLifecycleEvents.CLIENT_STARTED.register(minecraft -> {
-			dungeonMapTexture = new DynamicTexture(() -> "Skyblocker Dungeon Map", MAP_TEXTURE_SIZE, MAP_TEXTURE_SIZE, true);
-			minecraft.getTextureManager().register(ID, dungeonMapTexture);
+			// Same setup as vanilla's MapTextureManager.MapInstance
+			GpuDevice device = RenderSystem.getDevice();
+			GpuTexture texture = device.createTexture(() -> "Skyblocker Dungeon Map", GpuTexture.USAGE_TEXTURE_BINDING | GpuTexture.USAGE_COPY_DST, GpuFormat.RGBA8_UNORM, MAP_TEXTURE_SIZE, MAP_TEXTURE_SIZE, 1, 1);
+			dungeonMapTexture = new TextureResources(texture, device.createTextureView(texture), RenderSystem.getSamplerCache().getRepeat(FilterMode.NEAREST));
+			mapPixels = new NativeImage(MAP_TEXTURE_SIZE, MAP_TEXTURE_SIZE, true);
+			minecraft.getTextureManager().registerProvider(ID, new ExternalTextureProvider(dungeonMapTexture));
 		});
 		ClientPlayConnectionEvents.JOIN.register((_, _, _) -> clearMapImage());
 		DungeonEvents.ROOM_MATCHED.register(_ -> onMapItemDataUpdate(DungeonMap.getMapIdComponent(null), true));
@@ -80,8 +92,7 @@ public class DungeonMapTexture {
 	 * Copies the vanilla map image.
 	 */
 	private static void updateMapImage(MapItemSavedData mapData) {
-		if (dungeonMapTexture == null) return;
-		NativeImage pixels = dungeonMapTexture.getPixels();
+		NativeImage pixels = mapPixels;
 
 		if (pixels != null) {
 			for (int y = 0; y < MAP_TEXTURE_SIZE; y++) {
@@ -150,8 +161,7 @@ public class DungeonMapTexture {
 	}
 
 	private static void setPixels(Set<Vector2ic> checkmarkPixels, int colour) {
-		if (dungeonMapTexture == null) return;
-		NativeImage pixels = dungeonMapTexture.getPixels();
+		NativeImage pixels = mapPixels;
 
 		if (pixels != null) {
 			for (Vector2ic pixel : checkmarkPixels) {
@@ -166,8 +176,7 @@ public class DungeonMapTexture {
 	 * Clears the map image by making all of its pixels transparent. Triggered when the player swaps worlds.
 	 */
 	private static void clearMapImage() {
-		if (dungeonMapTexture == null) return;
-		NativeImage pixels = dungeonMapTexture.getPixels();
+		NativeImage pixels = mapPixels;
 
 		if (pixels != null) {
 			for (int y = 0; y < MAP_TEXTURE_SIZE; y++) {
@@ -186,8 +195,8 @@ public class DungeonMapTexture {
 	 * for the thread split.
 	 */
 	private static void uploadMapTexture(LevelTerrainRenderContext context) {
-		if (dungeonMapTexture != null && requiresUpload) {
-			dungeonMapTexture.upload();
+		if (dungeonMapTexture != null && mapPixels != null && requiresUpload) {
+			mapPixels.writeToGpuTexture(RenderSystem.getDevice().createCommandEncoder(), dungeonMapTexture.texture());
 			requiresUpload = false;
 		}
 	}
@@ -199,6 +208,10 @@ public class DungeonMapTexture {
 	public static void close() {
 		if (dungeonMapTexture != null) {
 			dungeonMapTexture.close();
+		}
+
+		if (mapPixels != null) {
+			mapPixels.close();
 		}
 	}
 }
