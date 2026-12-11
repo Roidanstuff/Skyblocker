@@ -75,7 +75,7 @@
 		"accessors.FrustumInvoker",
 		"accessors.GuiGraphicsExtractorInvoker",
 		"accessors.HudAccessor",
-		"accessors.InventoryScreenInvoker",
+		"accessors.EntityPortraitWidgetInvoker",
 		"accessors.LivingEntityAccessor",
 		"accessors.MapItemSavedDataAccessor",
 		"accessors.MapRendererInvoker",
