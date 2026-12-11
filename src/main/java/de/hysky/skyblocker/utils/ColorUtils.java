@@ -1,6 +1,8 @@
 package de.hysky.skyblocker.utils;
 
+import net.minecraft.client.renderer.blockentity.AbstractSignRenderer;
 import net.minecraft.util.ARGB;
+import net.minecraft.util.CommonColors;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.DyeColor;
 
@@ -23,7 +25,17 @@ public class ColorUtils {
 	 * @param dye The dye from which the entity color will be used for the components.
 	 */
 	public static float[] getFloatComponents(DyeColor dye) {
-		return getFloatComponents(dye.getTextureDiffuseColor());
+		return getFloatComponents(CommonColors.TEXTURE_TINT_COLORS.pick(dye));
+	}
+
+	/**
+	 * Replaces {@code DyeColor#getTextColor()}, which 26.4 removed. The values now live with the sign renderer,
+	 * which uses them for glowing sign text.
+	 *
+	 * @return the dye's text colour as RGB, without alpha, like the old method
+	 */
+	public static int getTextColor(DyeColor dye) {
+		return AbstractSignRenderer.BRIGHT_TEXT_COLORS.pick(dye) & 0xFFFFFF;
 	}
 
 	/**

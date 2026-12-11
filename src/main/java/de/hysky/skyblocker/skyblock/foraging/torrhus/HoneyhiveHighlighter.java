@@ -24,7 +24,7 @@ public final class HoneyhiveHighlighter extends AbstractBlockHighlighter {
 		BiPredicate<ClientLevel, BlockPos> posPredicate = (level, pos) -> !level.getBlockState(pos.above()).is(Blocks.BIRCH_FENCE);
 		Predicate<BlockState> statePredicate = state -> state.is(Blocks.BEE_NEST) && state.getValueOrElse(BeehiveBlock.HONEY_LEVEL, 0) == BeehiveBlock.MAX_HONEY_LEVELS;
 
-		super(posPredicate, statePredicate, ColorUtils.getFloatComponents(DyeColor.BLUE.getTextColor()));
+		super(posPredicate, statePredicate, ColorUtils.getFloatComponents(ColorUtils.getTextColor(DyeColor.BLUE)));
 	}
 
 	@Init
