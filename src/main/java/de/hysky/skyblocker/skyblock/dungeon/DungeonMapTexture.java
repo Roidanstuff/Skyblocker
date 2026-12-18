@@ -55,7 +55,7 @@ public class DungeonMapTexture {
 
 	@Init
 	public static void init() {
-		ClientLifecycleEvents.CLIENT_STARTED.register(minecraft -> {
+		ClientLifecycleEvents.CLIENT_STARTED.register(_ -> {
 			// Same sampler as vanilla's map textures
 			dungeonMapTexture = new UploadableTexture(ID, () -> "Skyblocker Dungeon Map", MAP_TEXTURE_SIZE, MAP_TEXTURE_SIZE, RenderSystem.getSamplerCache().getRepeat(FilterMode.NEAREST));
 		});
