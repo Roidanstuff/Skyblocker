@@ -48,7 +48,7 @@
   "depends": {
     "fabricloader": ">=0.20.1",
     "fabric-api": ">=0.169.3+26.4",
-	"dandelion": ">=1.0.0-alpha.23+26.3",
+	"dandelion": ">=1.0.0-alpha.25+26.4",
 	"yet_another_config_lib_v3": ">=3.9.12+26.4",
 	"fabric-language-kotlin": "*",
 	"render-chest": ">=3.0.0-beta.1+26.4",
