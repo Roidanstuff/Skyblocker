@@ -51,11 +51,12 @@ record SkyblockCraftingTab(SkyblockRecipeBookComponent recipeBook, ItemStack ico
 
 					if (magnifyingGlassClicked || recipeBook.searchBox.mouseClicked(click, doubled)) {
 						results.closeRecipeView();
-						recipeBook.searchBox.setFocused(true);
+						// 26.4 routes key and text input to the recipe book's focused child, so focus the box through it
+						recipeBook.setFocused(recipeBook.searchBox);
 
 						return true;
 					}
-					recipeBook.searchBox.setFocused(false);
+					recipeBook.setFocused(null);
 					return recipeBook.filterOption.mouseClicked(click, doubled);
 				}
 			}
