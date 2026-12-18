@@ -6,6 +6,7 @@ import java.util.BitSet;
 import java.util.Collection;
 import java.util.List;
 import java.util.Locale;
+import java.util.Optional;
 import java.util.regex.Pattern;
 
 import org.joml.Vector2d;
@@ -23,6 +24,7 @@ import net.minecraft.client.gui.components.AbstractScrollArea;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.client.gui.layouts.LinearLayout;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
@@ -351,6 +353,15 @@ public class StorageOverlayScreen extends AbstractContainerScreen<StorageOverlay
 	@Override
 	protected boolean hasClickedOutside(double mouseX, double mouseY) {
 		return super.hasClickedOutside(mouseX, mouseY) && (mouseX < getLeftPos() || mouseX > getLeftPos() + width || mouseY < this.topPos || mouseY > this.topPos + getHeight());
+	}
+
+	/// 26.4 puts slot widgets in slot groups whose bounds are fixed when they are created, so the container group spans
+	/// the hidden header row and the parked backpack slots and covers the search bar and backpack headers. Ask the grid
+	/// first; it reports itself as not hovered over its slots, so those still reach the slot groups.
+	@Override
+	public Optional<GuiEventListener> getChildAt(double mouseX, double mouseY) {
+		if (grid != null && grid.isMouseOver(mouseX, mouseY)) return Optional.of(grid);
+		return super.getChildAt(mouseX, mouseY);
 	}
 
 	@Override
