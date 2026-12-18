@@ -34,7 +34,8 @@ public class RoomStructure {
 		// The entries are not guaranteed to be ordered.
 		for (var entry : DungeonManager.NUMERIC_ID.object2ByteEntrySet()) {
 			CompoundTag paletteBlock = new CompoundTag();
-			paletteBlock.put("Name", StringTag.valueOf(entry.getKey()));
+			// 26.4 renamed the block state keys from "Name"/"Properties" to "id"/"properties"; an unknown key reads as air.
+			paletteBlock.put("id", StringTag.valueOf(entry.getKey()));
 			sortedPalette[entry.getByteValue() - 1] = paletteBlock; // Subtract 1 because NUMERIC_ID starts at 1.
 		}
 		ListTag palette = new ListTag();

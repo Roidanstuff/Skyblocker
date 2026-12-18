@@ -68,7 +68,9 @@ public class StructureToSkeleton {
 
 		ListTag nbtPalette = Objects.requireNonNull(nbtData.get("palette")).asList().orElseThrow();
 		List<Byte> palette = nbtPalette.stream()
-				.map(nbtElem -> Objects.requireNonNull(nbtElem.asCompound().orElseThrow().get("Name")).asString().orElseThrow())
+				.map(nbtElem -> nbtElem.asCompound().orElseThrow())
+				// Structures saved before 26.4 use "Name", newer ones "id".
+				.map(entry -> entry.getString("id").or(() -> entry.getString("Name")).orElseThrow())
 				.map(blockName -> DungeonManager.NUMERIC_ID.getOrDefault(blockName, (byte) 0))
 				.toList();
 
