@@ -97,8 +97,6 @@ public class SkyblockCraftingTableScreen extends AbstractContainerScreen<Skybloc
 
 	@Override
 	public void extractRenderState(GuiGraphicsExtractor graphics) {
-		int mouseX = graphics.mouseX();
-		int mouseY = graphics.mouseY();
 		if (this.recipeBook.isVisible() && this.narrow) {
 			this.extractBackground(graphics);
 			this.recipeBook.extractRenderState(graphics);
@@ -107,7 +105,6 @@ public class SkyblockCraftingTableScreen extends AbstractContainerScreen<Skybloc
 			this.recipeBook.extractRenderState(graphics);
 			this.recipeBook.extractGhostRecipe(graphics, this.leftPos, this.topPos, true);
 		}
-		this.recipeBook.extractTooltip(graphics, mouseX, mouseY, null);
 	}
 
 	@Override

@@ -151,12 +151,8 @@ public class SkyblockRecipeBookComponent extends RecipeBookComponent<NoopRecipeB
 			}
 
 			this.currentTab.left().extractRenderState(graphics, left, top, mouseX, mouseY, delta);
-		}
-	}
-
-	public void extractTooltip(GuiGraphicsExtractor graphics, int x, int y, @Nullable Slot slot) {
-		if (this.isVisible()) {
-			this.currentTab.left().extractTooltip(graphics, x, y);
+			// 26.4 no longer asks the recipe book for tooltips separately, so queue them while rendering
+			this.currentTab.left().extractTooltip(graphics, mouseX, mouseY);
 		}
 	}
 
