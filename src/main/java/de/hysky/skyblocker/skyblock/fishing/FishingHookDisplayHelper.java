@@ -11,6 +11,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.decoration.ArmorStand;
 
 import de.hysky.skyblocker.SkyblockerMod;
@@ -50,19 +51,28 @@ public class FishingHookDisplayHelper {
 
 			int screenWidth = client.getWindow().getGuiScaledWidth();
 			int screenHeight = client.getWindow().getGuiScaledHeight();
-			int x = screenWidth / 2; // Center horizontally
-			int y = screenHeight / 2; // Position near the top
+			// Below and to the right of the crosshair, beside the held rod, where the 26.2 release showed it
+			int x = (int) (screenWidth * 0.735f);
+			int y = (int) (screenHeight * 0.675f);
 
-			// Scale the text by 3x
+			// Scale the text by 3x, centred on (x, y)
 			graphics.pose().pushMatrix();
 			graphics.pose().scale(3.0f, 3.0f);
-			graphics.centeredText(client.font, armorStandName, (int) (x / 3.0f), (int) (y / 3.0f), 0xFFFFFF00);
+			graphics.centeredText(client.font, armorStandName, (int) (x / 3.0f), (int) (y / 3.0f) - client.font.lineHeight / 2, 0xFFFFFF00);
 			graphics.pose().popMatrix();
 		}
 		//else update the tab
 		else {
 			FishingHudWidget.getInstance().update();
 		}
+	}
+
+	/**
+	 * @return whether the entity is the player's hook timer armor stand and Skyblocker draws that timer on screen,
+	 * so the in-world copy can be hidden
+	 */
+	public static boolean isOnScreenTimer(Entity entity) {
+		return entity == fishingHookArmorStand && SkyblockerConfigManager.get().helpers.fishing.fishingHookDisplay == HelperConfig.Fishing.FishingHookDisplay.CROSSHAIR;
 	}
 
 	public static void onArmorStandSpawn(ArmorStand armorStand) {
