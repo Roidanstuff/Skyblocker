@@ -30,9 +30,9 @@ public class TabHud {
 						InputConstants.KEY_M,
 						SkyblockerMod.KEYBINDING_CATEGORY));
 
-		HudElementRegistry.replaceElement(VanillaHudElements.PLAYER_LIST, hudElement -> {
-			if (!Utils.isOnSkyblock() || TabHud.shouldRenderVanilla() || !WidgetManager.hasFancyTab()) return hudElement;
-			return _ -> {};
+		// The replacer runs once when the layer is built, so check on every frame instead.
+		HudElementRegistry.replaceElement(VanillaHudElements.PLAYER_LIST, hudElement -> context -> {
+			if (!Utils.isOnSkyblock() || TabHud.shouldRenderVanilla() || !WidgetManager.hasFancyTab()) hudElement.extractRenderState(context);
 		});
 	}
 
