@@ -88,6 +88,7 @@
 		"accessors.SlotAccessor",
 		"accessors.SpriteContentsAccessor",
 		"adaptivetooltips.ScrollTrackerMixin",
+		"dandelion.MoulConfigFontRendererMixin",
 		"discordipc.ConnectionMixin",
 		"jgit.SystemReaderMixin",
 		"jgit.UrlConfigMixin"
